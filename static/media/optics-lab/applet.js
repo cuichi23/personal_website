@@ -24,6 +24,7 @@
   var STORE_KEY = "olab.solved.v1";
   var GRAB_PX = 22;                      // how near a handle counts as grabbed
   var N = { air: 1.0, water: 1.33, glass: 1.5 };
+  var UID = 0;                           // one per mount, for filter ids
 
   // ------------------------------------------------------------------ text
 
@@ -50,7 +51,9 @@
         upright: "aufrecht", inverted: "umgekehrt", bigger: "größer",
         smaller: "kleiner", same: "gleich groß", none: "keiner",
         top: "von oben", bot: "von unten", conv: "Sammellinse",
-        div: "Zerstreuungslinse"
+        div: "Zerstreuungslinse", sun: "Sonne",
+        faceOn: "von vorne gesehen", onWall: "Wand von vorne",
+        onScreen: "Schirm von vorne"
       },
       st: {
         shadow: {
@@ -60,7 +63,8 @@
             + "was im Weg steht, lässt an der Wand einen Schatten übrig: genau "
             + "den Teil der Wand, zu dem kein Strahl mehr kommt. Schieb die "
             + "Lampe näher an den Gegenstand. Der Gegenstand bleibt gleich "
-            + "groß, der Schatten wird größer.",
+            + "groß, der Schatten wird größer. Rechts siehst du die Wand "
+            + "von vorne, so wie du selbst davor stehen würdest.",
           ctl: { lampX: "Lampe vor und zurück", lampY: "Lampe hoch und runter",
                  objX: "Gegenstand", wallX: "Wand", two: "Zweite Lampe" },
           out: { ratio: "Schatten", pen: "Halbschatten" },
@@ -137,14 +141,16 @@
         bench: {
           name: "Optisches Labor",
           head: "Linsenschiene, Gegenstand, Linse, Projektionswand.",
-          lead: "Jetzt alles zusammen. Links leuchtet die Lampe durch einen "
-            + "Gegenstand, in der Mitte sitzt die Linse auf der Schiene, "
+          lead: "Jetzt alles zusammen. Rechts oben steht die Sonne und "
+            + "beleuchtet den Gegenstand, in der Mitte sitzt die Linse auf "
+            + "der Schiene, "
             + "rechts steht die Projektionswand. Drei Strahlen reichen, um das "
             + "Bild zu finden: einer parallel zur Achse, der hinter der Linse "
             + "durch den Brennpunkt geht; einer durch die Mitte der Linse, der "
             + "gar nicht knickt; und einer durch den vorderen Brennpunkt, der "
             + "hinter der Linse parallel weiterläuft. Wo sie sich treffen, ist "
-            + "das Bild.",
+            + "das Bild. Rechts neben der Schiene siehst du die Wand von "
+            + "vorne: nur dort ist zu sehen, ob das Bild scharf ist.",
           ctl: { objX: "Gegenstand", lensX: "Linse", scrX: "Projektionswand",
                  f: "Brennweite", objH: "Größe des Gegenstands" },
           out: { g: "Gegenstandsweite g", b: "Bildweite b", m: "Bild ist",
@@ -185,7 +191,9 @@
         upright: "upright", inverted: "upside down", bigger: "bigger",
         smaller: "smaller", same: "the same size", none: "none",
         top: "from above", bot: "from below", conv: "converging",
-        div: "diverging"
+        div: "diverging", sun: "sun",
+        faceOn: "seen from the front", onWall: "the wall from the front",
+        onScreen: "the screen from the front"
       },
       st: {
         shadow: {
@@ -195,7 +203,8 @@
             + "and whatever stands in the way leaves a shadow on the wall: "
             + "exactly the part of the wall no ray reaches any more. Push the "
             + "lamp closer to the object. The object stays the same size and "
-            + "the shadow grows.",
+            + "the shadow grows. On the right you see the wall from the "
+            + "front, the way you would stand in front of it yourself.",
           ctl: { lampX: "Lamp nearer and further", lampY: "Lamp up and down",
                  objX: "Object", wallX: "Wall", two: "Second lamp" },
           out: { ratio: "Shadow", pen: "Half shadow" },
@@ -270,14 +279,16 @@
         bench: {
           name: "Optics bench",
           head: "Rail, object, lens, projection screen.",
-          lead: "Now all of it together. On the left the lamp shines through an "
-            + "object, in the middle the lens sits on the rail, on the right "
+          lead: "Now all of it together. The sun stands above to the right "
+            + "and lights the object, in the middle the lens sits on the "
+            + "rail, on the right "
             + "stands the projection screen. Three rays are enough to find the "
             + "image: one parallel to the axis, which passes through the focal "
             + "point behind the lens; one through the centre of the lens, "
             + "which does not bend at all; and one through the focal point in "
             + "front, which carries on parallel behind the lens. Where they "
-            + "meet is the image.",
+            + "meet is the image. Right of the rail you see the screen from "
+            + "the front: that is the only place the sharpness shows.",
           ctl: { objX: "Object", lensX: "Lens", scrX: "Projection screen",
                  f: "Focal length", objH: "Size of the object" },
           out: { g: "Object distance g", b: "Image distance b", m: "Image is",
@@ -319,7 +330,9 @@
         upright: "derecha", inverted: "invertida", bigger: "más grande",
         smaller: "más pequeña", same: "del mismo tamaño", none: "ninguna",
         top: "de arriba", bot: "de abajo", conv: "convergente",
-        div: "divergente"
+        div: "divergente", sun: "sol",
+        faceOn: "visto de frente", onWall: "la pared de frente",
+        onScreen: "la pantalla de frente"
       },
       st: {
         shadow: {
@@ -329,7 +342,8 @@
             + "y lo que se pone en medio deja una sombra en la pared: justo la "
             + "parte de la pared a la que ya no llega ningún rayo. Acerca la "
             + "lámpara al objeto. El objeto sigue igual de grande y la sombra "
-            + "crece.",
+            + "crece. A la derecha ves la pared de frente, como si "
+            + "estuvieras tú delante de ella.",
           ctl: { lampX: "Lámpara más cerca y más lejos",
                  lampY: "Lámpara arriba y abajo", objX: "Objeto",
                  wallX: "Pared", two: "Segunda lámpara" },
@@ -407,13 +421,16 @@
         bench: {
           name: "Banco óptico",
           head: "Riel, objeto, lente, pantalla de proyección.",
-          lead: "Ahora todo junto. A la izquierda la lámpara ilumina un "
-            + "objeto, en el medio la lente va sobre el riel, a la derecha "
+          lead: "Ahora todo junto. El sol está arriba a la derecha e "
+            + "ilumina el objeto, en el medio la lente va sobre el riel, a "
+            + "la derecha "
             + "está la pantalla de proyección. Bastan tres rayos para "
             + "encontrar la imagen: uno paralelo al eje, que pasa por el foco "
             + "de detrás de la lente; uno por el centro de la lente, que no se "
             + "dobla nada; y uno por el foco de delante, que sigue paralelo "
-            + "detrás de la lente. Donde se cruzan está la imagen.",
+            + "detrás de la lente. Donde se cruzan está la imagen. A la "
+            + "derecha del riel ves la pantalla de frente: sólo ahí se ve "
+            + "si la imagen es nítida.",
           ctl: { objX: "Objeto", lensX: "Lente", scrX: "Pantalla",
                  f: "Distancia focal", objH: "Tamaño del objeto" },
           out: { g: "Distancia del objeto g", b: "Distancia de la imagen b",
@@ -456,7 +473,9 @@
         upright: "droite", inverted: "renversée", bigger: "plus grande",
         smaller: "plus petite", same: "de la même taille", none: "aucun",
         top: "d'en haut", bot: "d'en bas", conv: "convergente",
-        div: "divergente"
+        div: "divergente", sun: "soleil",
+        faceOn: "vu de face", onWall: "le mur de face",
+        onScreen: "l'écran de face"
       },
       st: {
         shadow: {
@@ -466,7 +485,8 @@
             + "et ce qui se met en travers laisse une ombre sur le mur : "
             + "exactement la partie du mur qu'aucun rayon n'atteint plus. "
             + "Approche la lampe de l'objet. L'objet garde sa taille et "
-            + "l'ombre grandit.",
+            + "l'ombre grandit. À droite tu vois le mur de face, comme si "
+            + "tu te tenais devant lui.",
           ctl: { lampX: "Lampe plus près, plus loin",
                  lampY: "Lampe en haut, en bas", objX: "Objet", wallX: "Mur",
                  two: "Deuxième lampe" },
@@ -545,14 +565,16 @@
         bench: {
           name: "Banc d'optique",
           head: "Rail, objet, lentille, écran de projection.",
-          lead: "Maintenant tout ensemble. À gauche la lampe éclaire un objet, "
-            + "au milieu la lentille est posée sur le rail, à droite se tient "
+          lead: "Maintenant tout ensemble. Le soleil est en haut à droite "
+            + "et éclaire l'objet, au milieu la lentille est posée sur le "
+            + "rail, à droite se tient "
             + "l'écran de projection. Trois rayons suffisent pour trouver "
             + "l'image : un parallèle à l'axe, qui passe par le foyer derrière "
             + "la lentille ; un par le centre de la lentille, qui ne se casse "
             + "pas du tout ; et un par le foyer de devant, qui repart "
-            + "parallèle derrière la lentille. Là où ils se croisent se trouve "
-            + "l'image.",
+            + "parallèle derrière la lentille. Là où ils se croisent se "
+            + "trouve l'image. À droite du rail tu vois l'écran de face : "
+            + "c'est le seul endroit où la netteté se voit.",
           ctl: { objX: "Objet", lensX: "Lentille", scrX: "Écran",
                  f: "Distance focale", objH: "Taille de l'objet" },
           out: { g: "Distance de l'objet g", b: "Distance de l'image b",
@@ -617,6 +639,13 @@
     ".olab__image{stroke:#1e8e3e;stroke-width:2.6;fill:none;stroke-linecap:round}",
     ".olab__image--virtual{stroke-dasharray:6 4;stroke-width:2}",
     ".olab__spot{fill:#f2c572}",
+    ".olab__panel{fill:#f7f5ef;stroke:#b9b2a2;stroke-width:1.4}",
+    ".olab__imgfill{fill:#1e8e3e;stroke:none}",
+    ".olab__wash{fill:#f2c572;stroke:none}",
+    ".olab__panelrule{stroke:#d8d2c4;stroke-width:1;stroke-dasharray:3 5}",
+    ".olab__sun{fill:#f6d58b;stroke:#d4761a;stroke-width:1.8}",
+    ".olab__sunray{stroke:#e09b2d;stroke-width:1.8;stroke-linecap:round}",
+    ".olab__sunlight{stroke:#e09b2d;stroke-width:1.5;stroke-dasharray:7 4;opacity:0.75;stroke-linecap:round}",
     ".olab__lampbody{fill:#f6d58b;stroke:#d4761a;stroke-width:1.8}",
     ".olab__lampray{stroke:#e09b2d;stroke-width:1.8;stroke-linecap:round}",
     ".olab__lampbody--ghost{fill:none;stroke-dasharray:4 3;opacity:0.7}",
@@ -840,6 +869,37 @@
       lab.txt("olab__label", s.objX, SHADOW_H, t.w.object, "middle", 0, -8);
       lab.txt("olab__label", s.wallX, d.outer[1], t.w.wall, "end", -4, -8);
       lab.txt("olab__label", s.lampX, s.lampY, t.w.lamp, "middle", 0, 22);
+    },
+
+
+    /* The wall from the front. The side view shows the shadow as a slice; this
+       is the shadow. The object is taken to be a square card, as wide as it is
+       tall: nothing in the side view fixes its width, and a square makes the
+       magnification k readable directly, because the shadow is then a square
+       of side 2*SHADOW_H*k. The two lamps sit at the same x and differ only in
+       height, so the penumbra is top and bottom and the sides stay crisp. */
+    view: function (lab, s, d, t, box) {
+      var cmPx = box.s / (2 * lab.halfY);        // same vertical scale as the stage
+      var wide = 2 * SHADOW_H * d.k * cmPx;
+      lab.pRect("olab__panel", box.cx, box.cy, box.s, box.s);
+      var into = lab.pClip(box.cx, box.cy, box.s - 3, box.s - 3);
+
+      function band(cls, lo, hi) {
+        var top = box.cy - hi * cmPx;
+        var bot = box.cy - lo * cmPx;
+        lab.pRect(cls, box.cx, (top + bot) / 2, wide, Math.abs(bot - top),
+                  { into: into });
+      }
+
+      if (d.overlap) {
+        band("olab__penumbra", d.outer[0], d.outer[1]);
+        band("olab__umbra", d.umbra[0], d.umbra[1]);
+      } else {
+        d.ivs.forEach(function (iv) { band("olab__umbra", iv[0], iv[1]); });
+      }
+
+      lab.pTxt("olab__label--small", box.cx, box.cy + box.s / 2 + 15,
+               t.w.onWall, "middle");
     },
 
     out: function (s, d, t, st) {
@@ -1236,6 +1296,21 @@
   var RAIL_Y = -15;
   var BENCH_A = 13;        // half height of the lens and of the screen, cm
 
+  /* A solid arrow in pixel space: bar plus head, one path, so a blur filter
+     spreads it instead of erasing it. Points from (x, yBase) to (x, yTip). */
+  function arrowFill(x, yBase, yTip, w) {
+    var sign = yTip >= yBase ? 1 : -1;
+    var head = Math.min(Math.abs(yTip - yBase) * 0.45, w * 2.6) || 0.1;
+    var neck = yTip - sign * head;
+    return "M" + round1(x - w / 2) + "," + round1(yBase)
+      + " L" + round1(x - w / 2) + "," + round1(neck)
+      + " L" + round1(x - w * 1.5) + "," + round1(neck)
+      + " L" + round1(x) + "," + round1(yTip)
+      + " L" + round1(x + w * 1.5) + "," + round1(neck)
+      + " L" + round1(x + w / 2) + "," + round1(neck)
+      + " L" + round1(x + w / 2) + "," + round1(yBase) + " Z";
+  }
+
   var BENCH = {
     id: "bench",
     span: 100,
@@ -1304,12 +1379,27 @@
         lab.txt("olab__label--small", cm, RAIL_Y - 2, String(cm), "middle", 0, 10);
       }
 
-      // the lamp behind the object, and the object itself
-      lab.lamp(s.objX - 8, 0);
-      for (var j = -2; j <= 2; j += 1) {
-        lab.line("olab__ray olab__ray--faint", s.objX - 7.2, 0,
-                 s.objX - 0.6, j * 2.2);
-      }
+      // The sun stands above and to the right, never behind the object: a
+      // thing lit from behind is a silhouette, and this station is about the
+      // light the object sends on towards the lens. It sits well above the
+      // lens aperture, so its light does not run alongside the construction
+      // rays and get mistaken for one of them.
+      var sunX = clamp(s.objX + 17, 20, 82);
+      var sunY = 26;
+      var sdx = s.objX - sunX;
+      var sdy = -sunY;
+      var slen = Math.hypot(sdx, sdy);
+      sdx /= slen;
+      sdy /= slen;
+      // Parallel arrivals, because the sun is far away. Three of them, landing
+      // along the object, which is what makes it a lit object and not a lamp.
+      [0.12, 0.5, 0.88].forEach(function (u) {
+        var ty = s.objH * u;
+        lab.line("olab__sunlight", s.objX - sdx * 19, ty - sdy * 19,
+                 s.objX - sdx * 1.6, ty - sdy * 1.6);
+      });
+      lab.sun(sunX, sunY);
+      lab.txt("olab__label", sunX, sunY, t.w.sun, "middle", 0, 25);
       lab.line("olab__post", s.objX, 0, s.objX, RAIL_Y);
       lab.arrowY("olab__arrow", s.objX, 0, s.objH);
       lab.txt("olab__label", s.objX, s.objH, t.w.object, "middle", 0, -10);
@@ -1374,6 +1464,41 @@
       }
     },
 
+
+    /* The screen from the front. The side view can say where the image is and
+       the stage can draw the spot the screen catches edge-on, but whether a
+       picture is sharp is a statement about a plane, and this is that plane.
+       The arrow is filled rather than stroked: a hairline under a wide blur
+       disappears, a filled shape spreads, which is what a blur does. */
+    view: function (lab, s, d, t, box) {
+      var cmPx = box.s / (2 * BENCH_A);          // the screen is 2*BENCH_A tall
+      lab.pRect("olab__panel", box.cx, box.cy, box.s, box.s);
+      var into = lab.pClip(box.cx, box.cy, box.s - 3, box.s - 3);
+
+      if (!d.real || !isFinite(d.blur)) {
+        // Light still diverging as it crosses the screen: a wash, not a
+        // picture. Saying "no image" and drawing nothing would be a lie about
+        // what lands there.
+        var wash = lab.pDot("olab__wash", box.cx, box.cy, box.s * 0.34,
+                            { into: into, filter: lab.pBlur(box.s * 0.1,
+                                                            box.s * 0.1) });
+        wash.setAttribute("opacity", "0.5");
+      } else {
+        var hiPx = d.hi * cmPx;                  // signed: up on the stage
+        var stem = Math.max(1.6, Math.abs(hiPx) / 6);
+        var sd = clamp(d.blur * cmPx * 0.5, 0, box.s / 3);
+        lab.pNode("path", "olab__imgfill",
+                  { d: arrowFill(box.cx, box.cy, box.cy - hiPx, stem) },
+                  { into: into, filter: sd > 0.3 ? lab.pBlur(sd, sd) : null });
+      }
+
+      lab.pTxt("olab__label--small", box.cx, box.cy + box.s / 2 + 15,
+               t.w.onScreen, "middle");
+      lab.pTxt("olab__label", box.cx, box.cy + box.s / 2 + 31,
+               d.real ? (d.sharp ? t.w.sharp : t.w.blurred) : t.w.none,
+               "middle");
+    },
+
     out: function (s, d, t, st) {
       var kind = [];
       if (d.atFocus) {
@@ -1436,6 +1561,10 @@
     this.sc = 1;
     this.halfY = 20;
     this.span = 100;
+    this.panelW = 0;
+    this.uid = (UID += 1);
+    this.defs = null;
+    this.nDef = 0;
     this.build();
     this.show(STATIONS[0].id);
   }
@@ -1612,7 +1741,13 @@
     var width = this.wrap.clientWidth || 640;
     this.W = width;
     this.H = Math.round(clamp(width * 0.52, 240, 430));
-    this.sc = this.W / this.span;
+    // A station that catches light on a screen keeps a strip on the right for
+    // the face-on view of it. Everything else only gets narrower: the span in
+    // centimetres still maps onto the part of the width left over, so no
+    // geometry changes, only the scale.
+    this.panelW = this.station && this.station.view
+      ? Math.round(clamp(width * 0.26, 96, 200)) : 0;
+    this.sc = (this.W - this.panelW) / this.span;
     this.halfY = (this.H / 2) / this.sc;
     this.stage.setAttribute("viewBox", "0 0 " + this.W + " " + this.H);
     this.stage.setAttribute("width", String(this.W));
@@ -1725,14 +1860,128 @@
     return this.path(cls, d);
   };
 
+
+  /* ------------------------------------------------------- the face-on view
+   *
+   * Every station here is seen from the side, because that is the only view in
+   * which a ray is a line. It is also the view in which a screen is edge-on,
+   * so the one thing a projection screen exists for, the picture on it, is
+   * exactly what the side view cannot show. The panel on the right is that
+   * picture, from where an observer would stand.
+   *
+   * Its coordinates are pixels. It is a second view of the same model, not
+   * more of the same stage, and nothing in it is in centimetres unless a
+   * station converts first.
+   */
+  Lab.prototype.panelBox = function () {
+    var pad = 12;
+    var inner = this.panelW - 2 * pad;
+    var side = Math.max(36, Math.min(inner, this.H - 2 * pad - 26));
+    return { cx: this.W - this.panelW / 2, cy: this.H / 2 - 4, s: side };
+  };
+
+  Lab.prototype.pNode = function (tag, cls, attrs, opt) {
+    opt = opt || {};
+    attrs["class"] = cls;
+    if (opt.filter) attrs.filter = "url(#" + opt.filter + ")";
+    return svgEl(tag, attrs, opt.into || this.stage);
+  };
+
+  Lab.prototype.pLine = function (cls, x1, y1, x2, y2, opt) {
+    return this.pNode("line", cls, { x1: round1(x1), y1: round1(y1),
+                                     x2: round1(x2), y2: round1(y2) }, opt);
+  };
+
+  Lab.prototype.pRect = function (cls, cx, cy, w, h, opt) {
+    return this.pNode("rect", cls,
+      { x: round1(cx - w / 2), y: round1(cy - h / 2),
+        width: round1(Math.max(0, w)), height: round1(Math.max(0, h)) }, opt);
+  };
+
+  Lab.prototype.pDot = function (cls, cx, cy, r, opt) {
+    return this.pNode("circle", cls,
+      { cx: round1(cx), cy: round1(cy), r: round1(Math.max(0, r)) }, opt);
+  };
+
+  Lab.prototype.pTxt = function (cls, x, y, text, anchor, opt) {
+    var node = this.pNode("text", cls,
+      { x: round1(x), y: round1(y), "text-anchor": anchor || "middle" }, opt);
+    node.textContent = text;
+    return node;
+  };
+
+  /* An arrow in pixel space, head at the far end, so the image in the panel is
+     drawn by the same construction as the image on the stage. */
+  Lab.prototype.pArrow = function (cls, x, y0, y1, opt) {
+    var head = Math.min(7, Math.abs(y1 - y0) * 0.5) || 0.1;
+    var sign = y1 >= y0 ? 1 : -1;
+    var d = "M" + round1(x) + "," + round1(y0)
+      + " L" + round1(x) + "," + round1(y1)
+      + " M" + round1(x - head * 0.6) + "," + round1(y1 - sign * head)
+      + " L" + round1(x) + "," + round1(y1)
+      + " L" + round1(x + head * 0.6) + "," + round1(y1 - sign * head);
+    return this.pNode("path", cls, { d: d, fill: "none" }, opt);
+  };
+
+  Lab.prototype.defsNode = function () {
+    if (!this.defs) this.defs = svgEl("defs", {}, this.stage);
+    this.nDef += 1;
+    return this.defs;
+  };
+
+  /* feGaussianBlur takes a standard deviation per axis, so one filter covers
+     both the round blur of a defocused lens and the one-axis smear an
+     astigmatic eye makes. Ids carry the mount number: the Playground page
+     holds two labs in one document. */
+  Lab.prototype.pBlur = function (sdX, sdY) {
+    var defs = this.defsNode();
+    var id = "olab-blur-" + this.uid + "-" + this.nDef;
+    var f = svgEl("filter", { id: id, x: "-70%", y: "-70%",
+                              width: "240%", height: "240%" }, defs);
+    svgEl("feGaussianBlur",
+          { stdDeviation: round1(Math.max(0, sdX)) + " "
+            + round1(Math.max(0, sdY)) }, f);
+    return id;
+  };
+
+  Lab.prototype.pClip = function (cx, cy, w, h) {
+    var defs = this.defsNode();
+    var id = "olab-clip-" + this.uid + "-" + this.nDef;
+    var cp = svgEl("clipPath", { id: id }, defs);
+    svgEl("rect", { x: round1(cx - w / 2), y: round1(cy - h / 2),
+                    width: round1(w), height: round1(h) }, cp);
+    return svgEl("g", { "clip-path": "url(#" + id + ")" }, this.stage);
+  };
+
+  /* The sun, as a glyph on the stage: parallel light from far away, placed
+     above and to one side so that nothing in this lab is lit from behind. */
+  Lab.prototype.sun = function (x, y) {
+    var r0 = 10 / this.sc;
+    var r1 = 15 / this.sc;
+    for (var i = 0; i < 12; i += 1) {
+      var a = i * Math.PI / 6;
+      this.line("olab__sunray", x + r0 * Math.cos(a), y + r0 * Math.sin(a),
+                x + r1 * Math.cos(a), y + r1 * Math.sin(a));
+    }
+    return this.dot("olab__sun", x, y, 8);
+  };
+
   Lab.prototype.draw = function () {
     var self = this;
     var s = this.state[this.station.id];
     while (this.stage.firstChild) this.stage.removeChild(this.stage.firstChild);
+    this.defs = null;
+    this.nDef = 0;
     this.station.draw(this, s, this.d, this.t());
     this.station.handles(s, this.d).forEach(function (handle) {
       self.dot("olab__grab", handle.x, handle.y, 7);
     });
+    if (this.station.view && this.panelW > 0) {
+      var box = this.panelBox();
+      this.pLine("olab__panelrule", this.W - this.panelW, 6,
+                 this.W - this.panelW, this.H - 6);
+      this.station.view(this, s, this.d, this.t(), box);
+    }
   };
 
   // ------------------------------------------------------- state and tasks

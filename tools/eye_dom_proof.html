@@ -1,0 +1,209 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>eye optics — browser proof</title>
+<!-- Copy into docs/ and open it over the preview server: the absolute
+     /media/... path only resolves from there, and build.py wipes docs/.
+
+     tools/eye_optics_proof.js checks the optics without a browser. This file
+     checks the half that needs one: that it draws, that each mode brings its
+     own controls, that a synthetic drag on the lens changes its power, that
+     the language switch reaches every string, and that the astigmatic smear
+     is turned the right way.
+
+     That last one is here and not in the node harness on purpose. A filter's
+     coordinate space is a thing browsers have disagreed about, so the applet
+     settles it by nesting the rotation outside the filter, and this file
+     asserts the nesting is still there and still carries the two standard
+     deviations in the order the drawing depends on. -->
+<style>
+  body { font: 14px/1.5 ui-monospace, monospace; margin: 1rem; }
+  pre { white-space: pre-wrap; }
+  .eopt { max-width: 900px; }
+</style>
+<div class="eopt"></div>
+<pre id="report">running…</pre>
+<script>window.__EOPT_TEST__ = {};</script>
+<script src="/media/eye-optics/applet.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  setTimeout(function () {
+    var lines = [];
+    var good = true;
+    function check(label, ok, note) {
+      if (!ok) good = false;
+      lines.push((ok ? "  ok   " : "  FAIL ") + label + (note ? "  " + note : ""));
+    }
+
+    var hook = window.__EOPT_TEST__;
+    var eye = hook.eyes && hook.eyes[0];
+    if (!eye) {
+      document.getElementById("report").textContent = "FAIL: nothing mounted";
+      return;
+    }
+    var C = hook.consts;
+
+    function client(x, y) {
+      var m = eye.stage.getScreenCTM();
+      var sx = eye.X(x);
+      var sy = eye.Y(y);
+      return { x: m.a * sx + m.c * sy + m.e, y: m.b * sx + m.d * sy + m.f };
+    }
+    function fire(type, pt) {
+      eye.stage.dispatchEvent(new PointerEvent(type, {
+        clientX: pt.x, clientY: pt.y, pointerId: 1, bubbles: true,
+        cancelable: true, isPrimary: true
+      }));
+    }
+
+    // ---- every defect draws, and brings its own controls
+    ["myopia", "hyperopia", "presbyopia", "astig"].forEach(function (def) {
+      eye.s.mode = "advice";
+      eye.s.relax = false;
+      eye.s.defect = def;
+      eye.presetFor(def);
+      eye.show();
+      lines.push(def + ":");
+      check("the stage drew something", eye.stage.childNodes.length > 10,
+            eye.stage.childNodes.length + " nodes");
+      check("the readout carries chips", eye.outRow.childNodes.length >= 4,
+            eye.outRow.childNodes.length + " chips");
+      check("the text is on the page",
+            eye.head.textContent.length > 5 && eye.lead.textContent.length > 80);
+      check("there is an eye-chart card",
+            eye.stage.querySelectorAll("text.eopt__letter").length === 3);
+      var hasCyl = Object.keys(eye.inputs).indexOf("cylPower") >= 0;
+      check("the cylinder slider appears only for astigmatism",
+            hasCyl === (def === "astig"));
+    });
+
+    // ---- the astigmatic smear is turned, and turned the right way
+    lines.push("astigmatism, the smear:");
+    eye.s.defect = "astig";
+    eye.presetFor("astig");
+    eye.s.kind = "none";
+    eye.s.cyl = 2.5;
+    eye.s.axis = 90;
+    // a myopic astigmat, so BOTH meridians are out of focus and the ratio of
+    // the two deviations is a real check rather than one against zero
+    eye.s.L = 25.2;
+    eye.s.age = 70;
+    eye.show();
+    var rotated = null;
+    var gs = eye.stage.querySelectorAll("g[transform]");
+    for (var i = 0; i < gs.length; i += 1) {
+      if (/rotate\(\s*-?90/.test(gs[i].getAttribute("transform"))
+          && gs[i].querySelector("filter, g[filter]")) {
+        rotated = gs[i];
+      }
+    }
+    if (!rotated) {
+      // the filtered group is a child, so look for the pair directly
+      for (var j = 0; j < gs.length; j += 1) {
+        var kid = gs[j].firstElementChild;
+        if (kid && kid.getAttribute && kid.getAttribute("filter")) rotated = gs[j];
+      }
+    }
+    check("the rotation sits outside the filter, not on it", !!rotated,
+          rotated ? rotated.getAttribute("transform") : "no nested pair found");
+    if (rotated) {
+      check("  it is turned by minus the axis",
+            /rotate\(\s*-90/.test(rotated.getAttribute("transform")),
+            rotated.getAttribute("transform"));
+      var inner = rotated.firstElementChild;
+      var id = (inner.getAttribute("filter") || "").replace(/^url\(#|\)$/g, "");
+      var blur = eye.stage.querySelector("#" + CSS.escape(id) + " feGaussianBlur");
+      check("  the filter is a Gaussian blur", !!blur);
+      if (blur) {
+        var sd = blur.getAttribute("stdDeviation").trim().split(/\s+/)
+          .map(parseFloat);
+        var d = eye.d;
+        check("  it carries one deviation per meridian", sd.length === 2,
+              sd.join(" / "));
+        // meridian A carries the sphere, B carries the sphere plus cylinder,
+        // so B is the blurrier of the two
+        check("  the axis meridian is the less blurred one", sd[0] < sd[1],
+              sd[0].toFixed(2) + " vs " + sd[1].toFixed(2));
+        var drawn = sd[1] / sd[0];
+        var model = d.b.alpha / d.a.alpha;
+        check("  the two deviations are in the ratio the model says",
+              Math.abs(drawn - model) / model < 0.02,
+              "drawn " + drawn.toFixed(3) + ", model " + model.toFixed(3));
+      }
+      var letters = rotated.querySelectorAll("text.eopt__letter");
+      var upright = letters.length > 0
+        && /rotate\(\s*90/.test(letters[0].getAttribute("transform") || "");
+      check("  the letters are turned back so they read upright", upright,
+            letters.length ? letters[0].getAttribute("transform") : "none");
+    }
+
+    // ---- dragging the lens changes its power
+    lines.push("the lens:");
+    eye.s.mode = "advice";
+    eye.s.defect = "myopia";
+    eye.presetFor("myopia");
+    eye.s.kind = "glasses";
+    eye.show();
+    var x = C.CORNEA_X - C.VERTEX;
+    var from = client(x, 11 + 3.4);
+    var before = eye.s.power;
+    fire("pointerdown", from);
+    fire("pointermove", { x: from.x, y: from.y + 60 });
+    fire("pointerup", { x: from.x, y: from.y + 60 });
+    check("dragging the lens changed its power", eye.s.power !== before,
+          before + " -> " + eye.s.power);
+    check("  and it landed on a quarter diopter",
+          Math.abs(eye.s.power * 4 - Math.round(eye.s.power * 4)) < 1e-9,
+          String(eye.s.power));
+
+    // ---- the children's mode
+    lines.push("children:");
+    eye.s.mode = "kids";
+    eye.s.relax = true;
+    eye.newRound();
+    check("the chips are hidden", eye.outRow.style.display === "none");
+    check("only one slider is left", Object.keys(eye.inputs).length === 1,
+          Object.keys(eye.inputs).join(","));
+    check("it does not start sharp", !eye.d.sharp);
+    check("it asks for something", eye.say.textContent.length > 5);
+    var stars0 = eye.stars;
+    var won = false;
+    for (var p = -12; p <= 12 && !won; p += 0.25) {
+      eye.s.power = p;
+      eye.refresh();
+      won = eye.d.sharp;
+    }
+    check("a slider setting wins the round", won, "at " + eye.s.power + " D");
+    check("  and the star was counted", eye.stars === stars0 + 1,
+          stars0 + " -> " + eye.stars);
+    check("  the star row shows it", eye.starRow.textContent.indexOf("★") >= 0);
+    var stars1 = eye.stars;
+    eye.s.power += 0.25;
+    eye.refresh();
+    eye.s.power -= 0.25;
+    eye.refresh();
+    check("  and a second star is not handed out for the same round",
+          eye.stars === stars1, String(eye.stars));
+
+    // ---- the languages
+    lines.push("languages:");
+    var seen = {};
+    eye.s.mode = "advice";
+    eye.s.relax = false;
+    hook.langs.forEach(function (code) {
+      eye.lang = code;
+      eye.s.defect = "astig";
+      eye.show();
+      var text = eye.head.textContent + "|" + eye.lead.textContent + "|"
+        + eye.outRow.textContent + "|" + eye.groups.textContent;
+      check(code + ": every panel carries text", text.length > 250,
+            text.length + " chars");
+      check(code + ": not a repeat of another language", !seen[text]);
+      seen[text] = true;
+    });
+
+    lines.unshift(good ? "=== BROWSER OK ===" : "=== BROWSER PROBLEMS ===");
+    document.getElementById("report").textContent = lines.join("\n");
+    document.title = good ? "BROWSER OK" : "BROWSER PROBLEMS";
+  }, 0);
+});
+</script>

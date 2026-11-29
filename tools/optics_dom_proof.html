@@ -77,6 +77,24 @@ document.addEventListener("DOMContentLoaded", function () {
       // and the picture followed
       check("the picture was redrawn after the drag",
             lab.stage.childNodes.length > 5);
+
+      // The face-on view: a station that catches light on a screen keeps a
+      // strip on the right and draws the screen head-on in it, because the
+      // side view has that screen edge-on and cannot show the picture at all.
+      var wantsPanel = typeof station.view === "function";
+      check("a strip is reserved exactly when there is a face-on view",
+            (lab.panelW > 0) === wantsPanel, "panelW " + lab.panelW);
+      if (wantsPanel) {
+        check("  the face-on view drew its screen",
+              !!lab.stage.querySelector(".olab__panel"));
+        check("  and it sits right of the side view",
+              Number(lab.stage.querySelector(".olab__panel")
+                .getAttribute("x")) >= lab.W - lab.panelW - 1);
+        check("  the side view still fits the span",
+              Math.abs(lab.X(station.span) - (lab.W - lab.panelW)) < 1,
+              lab.X(station.span).toFixed(1) + " vs "
+                + (lab.W - lab.panelW));
+      }
     });
 
     // the language switch has to reach the station names, the lead and a task

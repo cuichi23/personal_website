@@ -4,20 +4,24 @@ slug: projects/playground
 template: playground.html
 summary: >-
   The things on this site that are meant to be played with rather than read.
-  A blind map of Europe and a small optics lab, both built for my own children,
-  both in German, English, Spanish and French.
+  A blind map of Europe, a small optics lab and an applet that shows what a
+  pair of glasses does to the light, all in German, English, Spanish and
+  French.
 ---
 
-Everything else here is written to be read. This page is not. Below are two
-applets I built for my own children, each one a thing to take hold of rather
-than a thing to work through: a blind map of Europe where the names have to go
-back where they belong, and an optics lab where light travels in straight
-lines until something gets in the way.
+Everything else here is written to be read. This page is not. Below are three
+applets, each one a thing to take hold of rather than a thing to work through:
+a blind map of Europe where the names have to go back where they belong, an
+optics lab where light travels in straight lines until something gets in the
+way, and an eye with a pair of glasses in front of it.
 
-Both are free of accounts, timers, scores and badges. Both keep their progress
-in your own browser and send nothing anywhere. Both carry a language switch in
-their top right corner — **DE · EN · ES · FR** — and nothing on the page needs
-a grown-up standing by, which was the point.
+None of them has an account, a timer, or anything to measure you against. One
+of them counts something: the children's mode of the eye applet collects a
+star for each picture brought into focus. The stars live in your own browser,
+the same place everything else here keeps its progress, and like everything
+else here they go nowhere. All three carry a language switch in their top
+right corner — **DE · EN · ES · FR** — and nothing on the page needs a
+grown-up standing by, which was the point.
 
 **Auf Deutsch:** such dir oben rechts in jedem Kasten deine Sprache aus und
 fang einfach an. Was du richtig hast, bleibt richtig, auch wenn du die Seite
@@ -55,6 +59,28 @@ JavaScript.</noscript></div>
 
 What it models, what it leaves out and how it is checked:
 [Strahlenoptik: a small optics lab](/projects/optics-lab/).
+
+## Augenoptik — what the glasses do {: #augenoptik }
+
+Light from a lit object, an eye that brings it to a focus somewhere, and a
+lens in front that moves the focus onto the retina where it belongs. Short
+sight, long sight, the stiffening lens of an older eye, and a cornea that is
+oval rather than round. Beside the eye, a card showing what that eye is
+actually seeing, because the retina is edge-on in a side view and sharpness is
+the whole question.
+
+Built as a tool for an optician to turn towards the customer, so the
+consultation mode names the diopters and works out the spectacle and the
+contact lens number side by side. The children's mode hides all of that and
+asks only for a sharp picture.
+
+<div class="eopt"><noscript>The applet needs JavaScript. / Das Applet braucht
+JavaScript.</noscript></div>
+
+<script defer src="/media/eye-optics/applet.js"></script>
+
+What it models, what it refuses to claim and how it is checked:
+[Augenoptik: what the glasses actually do](/projects/eye-optics/).
 
 ## Elsewhere on this site {: #elsewhere }
 

@@ -7,6 +7,13 @@
   <description>Lucas Wetzel, theoretical physics. Self-organized synchronization in networks of delay-coupled oscillators, from segmentation clocks to phase-locked loops.</description>
   <language>en</language>
   <item>
+    <title>Augenoptik: what the glasses actually do</title>
+    <link>https://lucaswetzel.de/projects/eye-optics/</link>
+    <guid isPermaLink="true">https://lucaswetzel.de/projects/eye-optics/</guid>
+    <pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate>
+    <description>A ray-optics applet for the chair in an optician's shop. The customer has just been told a number. This shows where the light lands now, where it should land, why the contact lens number differs from the spectacle number, and what the difference looks like from inside. With a children's mode that asks for a sharp picture and gives a star for it. German, English, Spanish and French.</description>
+  </item>
+  <item>
     <title>Stumme Karte: a blind map of Europe</title>
     <link>https://lucaswetzel.de/projects/europe-blind-map/</link>
     <guid isPermaLink="true">https://lucaswetzel.de/projects/europe-blind-map/</guid>
