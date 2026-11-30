@@ -19,16 +19,17 @@
 <pre id="out">running…</pre><div id="host"></div>
 <script>
 (function(){
-  var xhr=new XMLHttpRequest();
-  xhr.open("GET","/media/europe-blind-map/map.json",false);
-  xhr.send();
-  var data=JSON.parse(xhr.responseText);
+  function load(url){var x=new XMLHttpRequest();x.open("GET",url,false);
+    x.send();return JSON.parse(x.responseText);}
+  var URLS={europe:"/media/europe-blind-map/map.json",
+            world:"/media/europe-blind-map/world.json"};
+  var data=load(URLS.europe);
   var host=document.getElementById("host");
   host.className="ebm";
   var style=document.createElement("style");
   style.textContent=window.__EBM_TEST__.css;
   document.head.appendChild(style);
-  var g=new window.__EBM_TEST__.Game(host,data);
+  var g=new window.__EBM_TEST__.Game(host,data,"europe",URLS);
 
   function own(it){var t=it.t;
     if(t.k==="poly")return{x:it.lab[0],y:it.lab[1]};
@@ -253,6 +254,71 @@
     &&ghostInMount&&ghostFixed&&ghostFollows&&fsDropOk&&ghostGone;
   zl.push(zoomGood?"=== ZOOM GOOD ===":"=== ZOOM PROBLEMS ===");
   document.getElementById("out").textContent+="\n"+zl.join("\n");
+
+  // ---- the second map
+  //
+  // Europe and the world are two files of one shape. The switch replaces the
+  // picture and the score and leaves the chrome standing, so what has to be
+  // checked is that nothing of Europe is left behind and that the world map
+  // is playable in all four languages -- its generator emits two, and the
+  // other two are added by tools/relabel_world_map.py.
+  var wl=[];
+  var worldData=load(URLS.world);
+  g.loaded.world=worldData;                 // preloaded: the switch is sync
+  var euroItems=g.data.items.length;
+  var euroShapes=g.map.querySelectorAll("path").length;
+  g.setMap("world");
+  var switched=g.mapId==="world"&&g.data.items.length===worldData.items.length;
+  var redrew=g.map.querySelectorAll("path").length!==euroShapes;
+  var roundIsWorld=g.round.every(function(it){
+    return worldData.items.indexOf(it)>=0; });
+  var viewFits=g.map.getAttribute("viewBox")==="0 0 "+worldData.view[0]
+    +" "+worldData.view[1];
+  var zoomReset=g.zoom===1&&g.vx===0&&g.vy===0;
+  // every target still answers to its own geometry on the new map
+  var worldSelf=0,worldBad=[];
+  worldData.items.forEach(function(it){
+    var p=own(it);
+    if(g.judge(it,p).ok) worldSelf++; else worldBad.push(it.en);
+  });
+  // four languages, names and the capital notes
+  var langs=["de","en","es","fr"];
+  var missing=[];
+  worldData.items.forEach(function(it){
+    langs.forEach(function(c){ if(!it[c]) missing.push(c+" "+it.en); });
+  });
+  var notes=worldData.items.filter(function(it){return it.nen;});
+  var noteMissing=notes.filter(function(it){return !it.nes||!it.nfr;});
+  var distinct=worldData.items.filter(function(it){
+    return it.es!==it.en||it.fr!==it.en||it.de!==it.en;}).length;
+  // the two maps keep separate scores: they share item ids on purpose
+  g.learned={};
+  g.learned[worldData.items[0].id]=1;
+  g.save();
+  g.setMap("europe");
+  var euroScoreClean=!g.learned[worldData.items[0].id];
+  var backToEurope=g.mapId==="europe"&&g.data.items.length===euroItems;
+
+  wl.push("switched to the world: "+switched+" ("+worldData.items.length
+          +" items), picture redrawn: "+redrew);
+  wl.push("the round comes from the new map: "+roundIsWorld
+          +", viewBox follows it: "+viewFits+", zoom reset: "+zoomReset);
+  wl.push("every world target answers to itself: "+worldSelf+"/"
+          +worldData.items.length
+          +(worldBad.length?" MISSED "+worldBad.slice(0,5).join(", "):""));
+  wl.push("four languages on every item: "+(missing.length===0)
+          +(missing.length?" missing "+missing.slice(0,5).join(", "):"")
+          +", capital notes: "+(noteMissing.length===0)
+          +" ("+notes.length+")");
+  wl.push("names that are not just the English one: "+distinct);
+  wl.push("back to Europe: "+backToEurope
+          +", the two scores are separate: "+euroScoreClean);
+  var worldGood=switched&&redrew&&roundIsWorld&&viewFits&&zoomReset
+    &&worldBad.length===0&&missing.length===0&&noteMissing.length===0
+    &&backToEurope&&euroScoreClean;
+  wl.push(worldGood?"=== WORLD GOOD ===":"=== WORLD PROBLEMS ===");
+  document.getElementById("out").textContent+="\n"+wl.join("\n");
+  g.newRound();
 
   // Solve what is left of the round so the pins, the names and the two kinds
   // of highlight (a filled country, a traced river or ridge, a ring around a

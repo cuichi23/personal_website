@@ -8,7 +8,8 @@ summary: >-
   them arrive at a time as chips you drag to where they belong, and a name
   that lands correctly stays on the map. 170 names in German, English, Spanish
   and French, built from public-domain Natural Earth data on an equal-area
-  projection.
+  projection — and, since the end of November, a second map of the whole
+  world with 526 more.
 tags:
   - "geography"
   - "teaching"
@@ -36,7 +37,8 @@ already placed so the next five are more likely to be new ground. Nothing
 leaves the page: the progress lives in your own browser and the map is one
 file served from this site.
 
-<div class="ebm" data-map="/media/europe-blind-map/map.json"><noscript>The map
+<div class="ebm" data-map="/media/europe-blind-map/map.json"
+     data-map-world="/media/europe-blind-map/world.json"><noscript>The map
 needs JavaScript. / Die Karte braucht JavaScript.</noscript></div>
 
 <script defer src="/media/europe-blind-map/applet.js"></script>
@@ -51,8 +53,9 @@ mit den Pfeiltasten (mit Shift geht es schneller) und legt den Namen mit Enter
 ab.
 
 Richtig abgelegte Namen bleiben auf der Karte stehen. Die Karte füllt sich
-also, während du spielst — das ist der eigentliche Zweck. Oben wählst du das
-Thema (Länder, Hauptstädte, Meere, Flüsse, Gebirge, Inseln und Halbinseln,
+also, während du spielst — das ist der eigentliche Zweck. Ganz oben wählst du
+erst die **Karte**: **Europa** mit 170 Namen oder die **Welt** mit 526. Beide
+merken sich getrennt, was du schon kannst. Dann wählst du das Thema (Länder, Hauptstädte, Meere, Flüsse, Gebirge, Inseln und Halbinseln,
 Sehenswürdigkeiten) und die Stufe: **Leicht** fragt nur die großen und
 bekannten Dinge, **Mittel** nimmt einiges dazu, **Alles** auch Montenegro,
 Rügen und den Guadalquivir. Mit **DE · EN · ES · FR** wechselst du die
@@ -173,6 +176,39 @@ At 1:50 m several rivers a German child is expected to know simply are not in
 the data — Weser, Main, Meuse, Tiber, Shannon, Guadalquivir, Neman — so the
 map does not ask for them. The 1:10 m files would carry them at roughly ten
 times the size. That is the next thing I would change.
+
+## The second map {: #world }
+
+The chooser at the top switches between Europe and the world. It is the same
+applet and the same file format; only the data changes, and the world file is
+fetched the first time it is asked for rather than on every visit, because it
+is three times the size and most visits never leave Europe.
+
+The world map carries 526 names: 183 countries and their capitals, 27 seas
+and oceans, 34 rivers, 25 mountain ranges, 44 island groups and peninsulas,
+and 30 landmarks. The projection is **Equal Earth**, which is equal-area for
+the same reason the Europe map's conic is: a child comparing Greenland with
+Africa should be comparing the right things. It was generated for the Android
+app that runs this engine on a phone, and the website simply plays the same
+file.
+
+The two maps keep **separate scores**. They share item ids on purpose, so one
+score would have marked London learned on a map it was never asked on.
+
+That file arrives in German and English only, which is what its generator
+emits. `tools/relabel_world_map.py` adds the Spanish and French names from the
+same Natural Earth sources, which carry `NAME_ES` and `NAME_FR` beside
+`NAME_DE`, and refuses to write if a single coordinate moved. Two layers have
+no names in Natural Earth at all — the rivers and the landmarks — so those
+sixty-four translations sit in a table in that script and are the part of it a
+human has to get right.
+
+One deliberate difference between the two maps: the Europe map writes a
+capital's note as a sentence (*capital de España*, *capitale du
+Royaume-Uni*), and the world map writes it as a label (*capital: Japón*,
+*capitale : Japon*). Spanish and French both want an article there, and
+getting it right for 183 countries is 183 decisions no dataset supplies. A
+label is correct and needs none.
 
 ## What it does not do {: #limits }
 

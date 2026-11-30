@@ -48,6 +48,50 @@
 
   var CORNEA_X = 42;                      // where the refracting plane sits, mm
   var SPAN = 76;
+  /* The drawing needs this much height as well, and saying so is what keeps
+     a wide stage from cropping it. Taking the scale from the width alone put
+     the sun above the top edge at 1440 px, and full screen makes every stage
+     that wide. The tallest thing in it is the sun at SUN_Y plus its glyph. */
+  var VSPAN = 34;
+
+  /* The retina is drawn as a lining just inside the back wall of the globe,
+     over the posterior 130 degrees. Earlier it was a chord floating in the
+     middle of the eye, which read as a separate object rather than as the
+     wall light lands on, and people asked what the brown curve was. */
+  var RETINA_R = 0.96;                    // share of the globe radius
+  var RETINA_ARC = 65 * Math.PI / 180;    // half the arc it covers
+  var RETINA_GRAB = 45 * Math.PI / 180;   // where its drag handle sits, below
+  var RETINA_LABEL = 52 * Math.PI / 180;  // and where its name sits, above
+  /* Dragging the handle right lengthens the eye. The handle is not at the
+     back pole, so it travels this much per millimetre of axial length; using
+     1 here would make the dot lag behind the pointer. */
+  var RETINA_FAC = 0.5 + RETINA_R * Math.cos(RETINA_GRAB) / 2;
+
+  /* What the eye looks at cannot be drawn to scale: it stands metres away and
+     the eye is 24 mm long. The axis therefore carries a break, and the piece
+     left of it is logarithmic in the viewing distance -- far to the left,
+     near to the right. It shows the direction honestly and the amount not at
+     all, which is exactly what the break declares. */
+  var DIST_NEAR = 0.25;
+  var DIST_FAR = 6;
+  var OBJ_NEAR = 14;                      // mm on the drawing, close up
+  var OBJ_FAR = 3;                        // mm on the drawing, far away
+  var OBJ_BREAK = 22.5;                   // where the axis stops telling truth
+  /* The sun stands east of the object, between it and the eye, and never
+     west of it: a thing lit from behind is a silhouette, and the light this
+     eye receives left a lit object. OBJ_NEAR has to stay below this. */
+  var SUN_X = 19;
+  var SUN_Y = 14;
+
+  function objX(dist) {
+    var u = Math.log(dist / DIST_NEAR) / Math.log(DIST_FAR / DIST_NEAR);
+    return OBJ_NEAR + u * (OBJ_FAR - OBJ_NEAR);
+  }
+
+  function objDist(x) {
+    var u = (x - OBJ_NEAR) / (OBJ_FAR - OBJ_NEAR);
+    return DIST_NEAR * Math.pow(DIST_FAR / DIST_NEAR, u);
+  }
 
   // ------------------------------------------------------------------ text
 
@@ -59,14 +103,18 @@
       eye: "Das Auge",
       corr: "Die Korrektur",
       look: "Blick auf",
-      help: "Zieh den dicken Punkt am Brillenglas oder nimm die Regler. "
-        + "Alles bleibt in diesem Browser.",
+      help: "Zieh die dicken Punkte im Bild \u2013 Glas, Netzhaut, "
+        + "Augenlinse, Hornhaut, das Betrachtete, die Karte rechts \u2013 "
+        + "oder nimm die Regler darunter. Beide stellen dasselbe ein. Mit "
+        + "Tab und den Pfeiltasten geht es ebenso. Alles bleibt in diesem "
+        + "Browser.",
       w: {
         cornea: "Hornhaut", retina: "Netzhaut", lensEye: "Augenlinse",
         glasses: "Brille", contacts: "Kontaktlinse", bare: "ohne Korrektur",
         sharp: "scharf", blurred: "unscharf", front: "vor der Netzhaut",
         behind: "hinter der Netzhaut", onRet: "auf der Netzhaut",
         far: "in die Ferne", near: "auf die Nähe", sun: "Sonne",
+        full: "Vollbild", exitFull: "Vollbild verlassen",
         card: "So sieht es aus", dpt: "dpt", blurAng: "Unschärfe",
         need: "nötig", have: "eingestellt", 
         resid: "Restfehler", accUsed: "Akkommodation",
@@ -130,8 +178,11 @@
       eye: "The eye",
       corr: "The correction",
       look: "Looking",
-      help: "Drag the fat dot on the lens, or use the sliders. Everything "
-        + "stays in this browser.",
+      help: "Drag the fat dots in the picture \u2013 the lens, the retina, "
+        + "the eye lens, the cornea, the thing being looked at, the card on "
+        + "the right \u2013 or use the sliders below. Both set the same "
+        + "numbers. Tab and the arrow keys work too. Everything stays in "
+        + "this browser.",
       w: {
         cornea: "cornea", retina: "retina", lensEye: "eye lens",
         glasses: "spectacles", contacts: "contact lens",
@@ -139,6 +190,7 @@
         front: "in front of the retina", behind: "behind the retina",
         onRet: "on the retina", far: "into the distance", near: "up close",
         sun: "sun", card: "what it looks like", dpt: "D", blurAng: "blur",
+        full: "Full screen", exitFull: "Leave full screen",
         need: "needed", have: "set", 
         resid: "residual error", accUsed: "accommodation", axis: "axis",
         stars: "stars", again: "another round", got: "Sharp! You have it.",
@@ -199,8 +251,11 @@
       eye: "El ojo",
       corr: "La corrección",
       look: "Mirando",
-      help: "Arrastra el punto grueso de la lente o usa los deslizadores. "
-        + "Todo se queda en este navegador.",
+      help: "Arrastra los puntos gruesos del dibujo \u2013 la lente, la "
+        + "retina, el cristalino, la c\u00f3rnea, lo que se mira, la tarjeta "
+        + "de la derecha \u2013 o usa los deslizadores de abajo. Ajustan lo "
+        + "mismo. Tambi\u00e9n sirven el tabulador y las flechas. Todo se "
+        + "queda en este navegador.",
       w: {
         cornea: "córnea", retina: "retina", lensEye: "cristalino",
         glasses: "gafas", contacts: "lente de contacto",
@@ -208,6 +263,7 @@
         front: "delante de la retina", behind: "detrás de la retina",
         onRet: "en la retina", far: "a lo lejos", near: "de cerca",
         sun: "sol", card: "así se ve", dpt: "dpt", blurAng: "borrosidad",
+        full: "Pantalla completa", exitFull: "Salir de pantalla completa",
         need: "necesario", have: "puesto", 
         resid: "error restante", accUsed: "acomodación", axis: "eje",
         stars: "estrellas", again: "otra ronda", got: "¡Nítido! Lo tienes.",
@@ -268,8 +324,11 @@
       eye: "L'œil",
       corr: "La correction",
       look: "Regard",
-      help: "Tire le gros point sur le verre ou utilise les curseurs. Tout "
-        + "reste dans ce navigateur.",
+      help: "Tire les gros points du dessin \u2013 le verre, la r\u00e9tine, "
+        + "le cristallin, la corn\u00e9e, ce qu'on regarde, la carte \u00e0 "
+        + "droite \u2013 ou utilise les curseurs en dessous. Les deux "
+        + "r\u00e8glent la m\u00eame chose. La touche Tab et les fl\u00e8ches "
+        + "marchent aussi. Tout reste dans ce navigateur.",
       w: {
         cornea: "cornée", retina: "rétine", lensEye: "cristallin",
         glasses: "lunettes", contacts: "lentille de contact",
@@ -277,6 +336,7 @@
         front: "devant la rétine", behind: "derrière la rétine",
         onRet: "sur la rétine", far: "au loin", near: "de près",
         sun: "soleil", card: "voilà ce qu'on voit", dpt: "dpt",
+        full: "Plein écran", exitFull: "Quitter le plein écran",
         blurAng: "flou", need: "nécessaire", have: "réglé",
          resid: "erreur restante",
         accUsed: "accommodation", axis: "axe", stars: "étoiles",
@@ -347,8 +407,31 @@
     "color:var(--accent,#b4620e);font-weight:600;background:#fdf3e7}",
     ".eopt__head{font-weight:700;margin:0.2rem 0 0.3rem}",
     ".eopt__lead{margin:0 0 0.8rem;font-size:0.95em;color:var(--ink-soft,#444)}",
-    ".eopt__stage{display:block;width:100%;height:auto;",
+    ".eopt__stagewrap{position:relative}",
+    ".eopt__stage{display:block;width:100%;height:auto;touch-action:none;",
     "background:#fbfaf6;border:1px solid var(--rule,#e8e4da);border-radius:9px}",
+    ".eopt__tools{position:absolute;top:0.4rem;right:0.4rem;display:flex;",
+    "gap:0.25rem;z-index:2}",
+    ".eopt__tool{width:2.1rem;height:2.1rem;display:flex;align-items:center;",
+    "justify-content:center;border:1px solid rgba(27,39,51,0.45);",
+    "border-radius:7px;background:#fff;box-shadow:0 1px 3px rgba(27,39,51,0.22);",
+    "color:#1b2733;font:inherit;font-size:1.05rem;line-height:1;",
+    "cursor:pointer;padding:0}",
+    ".eopt__tool:hover{border-color:var(--accent,#b4620e);",
+    "color:var(--accent,#b4620e)}",
+    // Full screen the same two ways as the blind map and the optics lab: the
+    // Fullscreen API where it works, a pinned overlay where it does not.
+    // Both wear --fsmode, so there is one set of layout rules.
+    ".eopt--fsfix{position:fixed;inset:0;z-index:99999}",
+    ".eopt--fsmode{display:flex;flex-direction:column;margin:0;border:0;",
+    "border-radius:0;padding:0.7rem 0.9rem 0.9rem;overflow:auto}",
+    ".eopt--fsmode .eopt__top,.eopt--fsmode .eopt__head,",
+    ".eopt--fsmode .eopt__lead,.eopt--fsmode .eopt__out,",
+    ".eopt--fsmode .eopt__say,.eopt--fsmode .eopt__stars,",
+    ".eopt--fsmode .eopt__foot{flex:0 0 auto}",
+    ".eopt--fsmode .eopt__stagewrap{flex:1 1 auto;min-height:12rem}",
+    ".eopt--fsmode .eopt__stage{width:100%;height:100%}",
+    ".eopt--fsmode .eopt__help{display:none}",
     ".eopt__axis{stroke:#9aa5b1;stroke-width:1;stroke-dasharray:6 5}",
     ".eopt__ray{stroke:#e09b2d;stroke-width:1.9;fill:none;stroke-linecap:round}",
     ".eopt__ray--in{stroke:#eab464;stroke-width:1.5}",
@@ -374,6 +457,9 @@
     "font-size:12px;fill:#44525f;paint-order:stroke;stroke:#fbfaf6;",
     "stroke-width:3;stroke-linejoin:round}",
     ".eopt__label--small{font-size:10.5px;fill:#6b7883}",
+    ".eopt__label--retina{font-size:10.5px;fill:#b4620e;font-weight:600}",
+    ".eopt__leader{stroke:#b4620e;stroke-width:1;opacity:0.55}",
+    ".eopt__grab:focus{outline:none;stroke:#23303b;stroke-width:2.6}",
     ".eopt__out{display:flex;flex-wrap:wrap;gap:0.3rem 0.5rem;margin:0.7rem 0 0}",
     ".eopt__chip{font-size:0.82em;border:1px solid var(--rule,#ddd);",
     "border-radius:7px;padding:0.18rem 0.5rem;color:var(--ink-soft,#444);",
@@ -642,7 +728,10 @@
     this.H = 0;
     this.sc = 1;
     this.panelW = 0;
+    this.x0 = 0;
+    this.panelX = 0;
     this.hit = false;
+    this.full = false;
     this.build();
     this.show();
   }
@@ -686,8 +775,15 @@
     this.head = el("p", "eopt__head", this.mount);
     this.lead = el("p", "eopt__lead", this.mount);
 
+    this.wrap = el("div", "eopt__stagewrap", this.mount);
     this.stage = svgEl("svg", { "class": "eopt__stage", role: "img" });
-    this.mount.appendChild(this.stage);
+    this.wrap.appendChild(this.stage);
+    var tools = el("div", "eopt__tools", this.wrap);
+    this.fullButton = el("button", "eopt__tool", tools, "\u2922");
+    this.fullButton.type = "button";
+    this.fullButton.addEventListener("click", function () {
+      self.setFull(!self.full);
+    });
 
     this.outRow = el("div", "eopt__out", this.mount);
     this.groups = el("div", "", this.mount);
@@ -707,6 +803,15 @@
     if (window.addEventListener) {
       window.addEventListener("resize", function () { self.relayout(); });
     }
+    document.addEventListener("fullscreenchange", function () {
+      self.syncFull();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape"
+          && self.mount.classList.contains("eopt--fsfix")) {
+        self.pinFull(false);
+      }
+    });
   };
 
   Eye.prototype.show = function () {
@@ -729,6 +834,7 @@
     this.outRow.style.display = kids ? "none" : "";
     this.stage.setAttribute("aria-label", t.name);
     this.buildControls();
+    this.syncFull();
     this.layout();
     this.refresh();
   };
@@ -847,24 +953,93 @@
   };
 
   Eye.prototype.layout = function () {
-    var width = this.mount.clientWidth || 640;
+    var width = this.wrap.clientWidth || this.mount.clientWidth || 640;
     this.W = width;
-    this.H = Math.round(clamp(width * 0.5, 230, 400));
-    this.panelW = Math.round(clamp(width * 0.27, 110, 210));
-    this.sc = (this.W - this.panelW) / SPAN;
+    // In full screen the stage takes the height the flex column leaves it.
+    // Deriving it from the width there would letterbox the eye into a strip
+    // across the middle of a large screen, which is the one place this applet
+    // is actually used: turned round to face somebody.
+    var tall = this.full ? this.wrap.clientHeight : 0;
+    this.H = tall > 160 ? Math.round(tall)
+      : Math.round(clamp(width * 0.5, 230, 400));
+    // The card may grow with the stage once the applet owns the screen; in
+    // the page it keeps the width it always had.
+    var cap = this.full ? Math.max(210, this.H * 0.8) : 210;
+    this.panelW = Math.round(clamp(width * 0.27, 110, cap));
+    // The scale has to satisfy both directions, and the side view is then
+    // centred in whatever width is left over.
+    this.sc = Math.min((this.W - this.panelW) / SPAN, this.H / VSPAN);
+    // The side view and the panel travel together and are centred as
+    // one. Pinning the panel to the right edge instead leaves it
+    // stranded across a gap whenever the height caps the scale, which
+    // is every full screen.
+    var viewW = SPAN * this.sc;
+    this.x0 = Math.max(0, (this.W - this.panelW - viewW) / 2);
+    this.panelX = this.x0 + viewW;
     this.stage.setAttribute("viewBox", "0 0 " + this.W + " " + this.H);
     this.stage.setAttribute("width", String(this.W));
     this.stage.setAttribute("height", String(this.H));
   };
 
   Eye.prototype.relayout = function () {
-    var width = this.mount.clientWidth || 640;
+    var width = this.wrap.clientWidth || this.mount.clientWidth || 640;
     if (!width || Math.abs(width - this.W) < 1) return;
+    this.redraw();
+  };
+
+  Eye.prototype.redraw = function () {
     this.layout();
     this.draw();
   };
 
-  Eye.prototype.X = function (x) { return x * this.sc; };
+  // --------------------------------------------------------- full screen
+  //
+  // The same two routes as the other two applets on this site: the Fullscreen
+  // API where it works, a pinned overlay where it refuses. Both end up
+  // wearing eopt--fsmode, which is what the layout keys on.
+
+  Eye.prototype.setFull = function (want) {
+    var self = this;
+    if (want) {
+      if (this.mount.requestFullscreen) {
+        var opened = this.mount.requestFullscreen();
+        if (opened && opened.catch) {
+          opened.catch(function () { self.pinFull(true); });
+        }
+      } else {
+        this.pinFull(true);
+      }
+    } else if (document.fullscreenElement === this.mount) {
+      if (document.exitFullscreen) document.exitFullscreen();
+    } else {
+      this.pinFull(false);
+    }
+    window.setTimeout(function () { self.syncFull(); }, 0);
+  };
+
+  Eye.prototype.pinFull = function (want) {
+    this.mount.classList.toggle("eopt--fsfix", want);
+    document.documentElement.style.overflow = want ? "hidden" : "";
+    this.syncFull();
+  };
+
+  Eye.prototype.syncFull = function () {
+    var self = this;
+    var t = this.t();
+    this.full = document.fullscreenElement === this.mount
+      || this.mount.classList.contains("eopt--fsfix");
+    this.mount.classList.toggle("eopt--fsmode", this.full);
+    this.fullButton.textContent = this.full ? "\u2715" : "\u2922";
+    this.fullButton.title = this.full ? t.w.exitFull : t.w.full;
+    this.fullButton.setAttribute("aria-label", this.fullButton.title);
+    window.requestAnimationFrame(function () { self.redraw(); });
+  };
+
+  Eye.prototype.X = function (x) { return this.x0 + x * this.sc; };
+
+  /* A length, not a place. X() carries the offset that centres the side view,
+     so a radius taken through it comes out the width of the margin too big. */
+  Eye.prototype.len = function (v) { return v * this.sc; };
   Eye.prototype.Y = function (y) { return this.H / 2 - y * this.sc; };
   Eye.prototype.P = function (x, y) {
     return round1(this.X(x)) + "," + round1(this.Y(y));
@@ -953,10 +1128,11 @@
     this.drawScene();
 
     // the panel, and the rule that separates the two views
-    svgEl("line", { "class": "eopt__panelrule", x1: this.W - this.panelW,
-                    y1: 6, x2: this.W - this.panelW, y2: this.H - 6 },
+    svgEl("line", { "class": "eopt__panelrule", x1: round1(this.panelX),
+                    y1: 6, x2: round1(this.panelX), y2: this.H - 6 },
           this.stage);
     this.drawCard();
+    this.drawHandles();
   };
 
   Eye.prototype.drawEye = function () {
@@ -967,11 +1143,16 @@
 
     // the globe, then the retina as the back of it, then the front parts
     svgEl("circle", { "class": "eopt__globe", cx: round1(this.X(cx)),
-                      cy: round1(this.Y(0)), r: round1(this.X(r)) },
+                      cy: round1(this.Y(0)), r: round1(this.len(r)) },
           this.stage);
-    var rp = round1(this.X(r));
-    this.path("eopt__retina", "M" + this.P(cx, r * 0.92)
-      + " A" + rp + "," + rp + " 0 0 1 " + this.P(cx, -r * 0.92));
+    // The retina lies ON the back wall, not inside the eye: its endpoints
+    // and its radius all belong to the same circle, so it reads as a lining.
+    var rr = r * RETINA_R;
+    var rx = cx + rr * Math.cos(RETINA_ARC);
+    var ry = rr * Math.sin(RETINA_ARC);
+    var rp = round1(this.len(rr));
+    this.path("eopt__retina", "M" + this.P(rx, ry)
+      + " A" + rp + "," + rp + " 0 0 1 " + this.P(rx, -ry));
     this.path("eopt__cornea", "M" + this.P(CORNEA_X + 1.6, 5.2)
       + " Q" + this.P(CORNEA_X - 1.9, 0) + " "
       + this.P(CORNEA_X + 1.6, -5.2));
@@ -983,7 +1164,15 @@
       + " Z");
 
     this.txt("eopt__label--small", CORNEA_X, -6.6, t.w.cornea, "middle", 0, 13);
-    this.txt("eopt__label--small", CORNEA_X + s.L, 0, t.w.retina, "start", 7, -6);
+
+    // The name sits on the arc, in the arc's own colour, with a short leader.
+    // It used to sit out on the optical axis in grey, which is why the curve
+    // it belonged to was not recognisable as the retina.
+    var lx = cx + rr * Math.cos(RETINA_LABEL);
+    var ly = rr * Math.sin(RETINA_LABEL);
+    this.line("eopt__leader", lx, ly, lx + 2.4, ly + 2.4);
+    this.txt("eopt__label--retina", lx + 2.4, ly + 2.4, t.w.retina,
+             "start", 3, -2);
   };
 
   Eye.prototype.drawRays = function () {
@@ -1034,10 +1223,9 @@
         + " Q" + this.P(x - bulge, 0) + " " + this.P(x + rim, h) + " Z";
     }
     this.path("eopt__spec", d);
-    this.txt("eopt__label--small", x, h,
+    this.txt("eopt__label--small", x, h + 1.3,
              t.w[s.kind === "glasses" ? "glasses" : "contacts"],
-             "middle", 0, -8);
-    this.dot("eopt__grab", x, h + 3.4, 7);
+             "middle", 0, -14);
   };
 
   /* What the eye is looking at, and the sun that lights it.
@@ -1052,10 +1240,10 @@
   Eye.prototype.drawScene = function () {
     var s = this.s;
     var t = this.t();
-    var ox = 3.5;
+    var ox = objX(s.dist);
     var top = 5.5;
-    var sx = 14;
-    var sy = 19.5;
+    var sx = SUN_X;
+    var sy = SUN_Y;
 
     // parallel arrivals from a distant sun, landing along the object
     var dx = ox - sx;
@@ -1079,7 +1267,7 @@
       + " L" + this.P(ox + head * 0.6, top - head));
 
     // the break in the axis, and what the drawing is not showing
-    var bx = 9.5;
+    var bx = OBJ_BREAK;
     this.line("eopt__break", bx - 0.7, -1.9, bx + 0.5, 1.9);
     this.line("eopt__break", bx + 0.9, -1.9, bx + 2.1, 1.9);
     this.txt("eopt__label--small", bx + 0.7, 0,
@@ -1091,15 +1279,24 @@
      The side view can say where the light lands. It cannot say what that looks
      like, because the retina is edge-on in it, and the retina is the whole
      question. */
+  /* Where the card sits, in stage pixels. The drawing and the axis handle
+     both need it, and a second copy of this arithmetic is how a handle ends
+     up a few pixels off the card it is supposed to be turning. */
+  Eye.prototype.cardBox = function () {
+    var pad = 12;
+    var inner = this.panelW - 2 * pad;
+    return { cx: this.panelX + this.panelW / 2, cy: this.H / 2 - 6,
+             side: Math.max(40, Math.min(inner, this.H - 2 * pad - 30)) };
+  };
+
   Eye.prototype.drawCard = function () {
     var s = this.s;
     var d = this.d;
     var t = this.t();
-    var pad = 12;
-    var inner = this.panelW - 2 * pad;
-    var side = Math.max(40, Math.min(inner, this.H - 2 * pad - 30));
-    var cx = this.W - this.panelW / 2;
-    var cy = this.H / 2 - 6;
+    var box = this.cardBox();
+    var side = box.side;
+    var cx = box.cx;
+    var cy = box.cy;
 
     svgEl("rect", { "class": "eopt__card", x: round1(cx - side / 2),
                     y: round1(cy - side / 2), width: round1(side),
@@ -1117,11 +1314,6 @@
     var perRad = side / FOV;
     var sdA = d.a.alpha * perRad / 4;
     var sdB = d.b.alpha * perRad / 4;
-    // Defocus in the meridian at angle theta smears the picture along theta.
-    // Meridian A lies at the prescription axis and meridian B ninety degrees
-    // from it, so blurring by (sdA, sdB) inside a frame turned to the axis
-    // puts each smear where it belongs. Optical angles run anticlockwise and
-    // SVG turns clockwise, hence the sign.
     // Defocus in the meridian at angle theta smears the picture along theta.
     // Meridian A lies at the prescription axis, meridian B ninety degrees
     // from it. feGaussianBlur only blurs along x and y, so the smear is
@@ -1223,32 +1415,192 @@
 
   // ------------------------------------------------------------- the mouse
 
+  /* A pointer position in both coordinate systems at once. The schematic is
+     measured in millimetres, the card on the right is laid out in pixels, and
+     a handle lives in one or the other; hit testing is done in pixels so a
+     grab radius means the same thing everywhere. */
   Eye.prototype.toStage = function (clientX, clientY) {
     var box = this.stage.getBoundingClientRect();
-    var x = (clientX - box.left) * (this.W / box.width);
-    var y = (clientY - box.top) * (this.H / box.height);
-    return { x: x / this.sc, y: (this.H / 2 - y) / this.sc };
+    var px = (clientX - box.left) * (this.W / box.width);
+    var py = (clientY - box.top) * (this.H / box.height);
+    return { px: px, py: py,
+             x: (px - this.x0) / this.sc, y: (this.H / 2 - py) / this.sc };
+  };
+
+  // ------------------------------------------------------------- handles
+  //
+  // Every grab point on the schematic, in one table. A handle names the state
+  // key it drives, and nothing else drives that key, so the slider under the
+  // picture and the dot in the picture are two views of one number: moving
+  // either one moves the other, because both end at this.s and refresh()
+  // writes the sliders back from it.
+  //
+  // Positions are in model millimetres unless px is set, which the card on
+  // the right needs: it lives in the panel, and the panel has no millimetres.
+  // min, max and step are for the arrow keys; a drag is clamped by
+  // clampState() like everything else.
+
+  Eye.prototype.handles = function () {
+    var s = this.s;
+    var list = [];
+    var lensX = s.kind === "glasses" ? CORNEA_X - VERTEX : CORNEA_X + 0.4;
+    var lensH = s.kind === "glasses" ? 11 : 6.2;
+    var r = s.L / 2;
+    var cx = CORNEA_X + r;
+    var rr = r * RETINA_R;
+    var astig = s.defect === "astig";
+
+    // The correcting lens. Up and down is its power; pushed towards the eye
+    // it becomes a contact lens, which is the gesture rather than the toggle:
+    // the same correction at the cornea is a different number.
+    if (s.kind !== "none") {
+      list.push({
+        key: "power", x: lensX, y: lensH + 1.3,
+        min: -12, max: 12, step: 0.25,
+        drag: function (eye, p, g) {
+          eye.s.power = quarter(g.v + (p.y - g.y) * 0.5);
+          eye.s.kind = p.x > CORNEA_X - VERTEX / 2 ? "contacts" : "glasses";
+        }
+      });
+      if (astig) {
+        list.push({
+          key: "cylPower", x: lensX, y: -(lensH + 1.3),
+          min: -4, max: 0, step: 0.25,
+          drag: function (eye, p, g) {
+            eye.s.cylPower = quarter(g.v + (p.y - g.y) * 0.5);
+          }
+        });
+      }
+    }
+
+    // The retina. Pulling it back is what a long eye is.
+    list.push({
+      key: "L",
+      x: cx + rr * Math.cos(RETINA_GRAB), y: -rr * Math.sin(RETINA_GRAB),
+      min: 20.5, max: 28, step: 0.1,
+      drag: function (eye, p, g) {
+        eye.s.L = round1(g.v + (p.x - g.x) / RETINA_FAC);
+      }
+    });
+
+    // What the eye is looking at. Left is far, right is near; see objX().
+    list.push({
+      key: "dist", x: objX(s.dist), y: 5.5,
+      min: DIST_NEAR, max: DIST_FAR, step: 0.05,
+      drag: function (eye, p) { eye.s.dist = round2(objDist(p.x)); }
+    });
+
+    // The eye's own lens, which is what accommodation runs out of. Dragging
+    // it up is a younger eye. The drawn lens shows the accommodation in use,
+    // not the ageing: a real crystalline lens grows MORE curved with age and
+    // simply stops being able to change, so drawing it flatter would be a lie.
+    if (!astig) {
+      list.push({
+        key: "age", x: CORNEA_X + 4, y: 4.3,
+        min: 6, max: 85, step: 1,
+        drag: function (eye, p, g) {
+          eye.s.age = Math.round(g.v - (p.y - g.y) * 8);
+        }
+      });
+    }
+
+    if (astig) {
+      // The cornea, steeper in one meridian than the other.
+      list.push({
+        key: "cyl", x: CORNEA_X + 1.6, y: 5.2,
+        min: 0, max: 4, step: 0.25,
+        drag: function (eye, p, g) {
+          eye.s.cyl = quarter(g.v + (p.y - g.y) * 0.5);
+        }
+      });
+      // The axis, turned on the card, because the card is the only place the
+      // smear has a direction. Optical angles run anticlockwise from the
+      // horizontal and SVG turns clockwise, hence the sign on the y term.
+      var box = this.cardBox();
+      // On the card's inscribed circle, so the dot rides the rim at every
+      // angle and never leaves the panel: outside the card there is nothing
+      // but a 12 px margin, and the handle fell off the stage at axis 0.
+      var rad = box.side / 2 - 4;
+      var ang = s.axis * Math.PI / 180;
+      list.push({
+        key: "axis", px: true,
+        x: box.cx + rad * Math.cos(ang), y: box.cy - rad * Math.sin(ang),
+        min: 0, max: 180, step: 5,
+        drag: function (eye, p) {
+          var deg = Math.atan2(box.cy - p.py, p.px - box.cx) * 180 / Math.PI;
+          eye.s.axis = Math.round(((deg % 180) + 180) % 180 / 5) * 5;
+        }
+      });
+    }
+
+    // ctlList() decides what this state lets anybody change; the handles only
+    // decide where. Filtering through it is what keeps the two in step -- it
+    // is why the children's mode hands over the lens and nothing else (a
+    // child who can drag the retina can make the round unwinnable), and why
+    // the ageing eye offers no axial length, exactly as its panel does not.
+    var open = {};
+    this.ctlList().forEach(function (block) {
+      block.items.forEach(function (ctl) {
+        if (ctl.kind === "range") open[ctl.key] = true;
+      });
+    });
+    return list.filter(function (h) { return open[h.key] === true; });
+  };
+
+  Eye.prototype.handleXY = function (h) {
+    return h.px ? { x: h.x, y: h.y }
+                : { x: this.X(h.x), y: this.Y(h.y) };
+  };
+
+  /* Drawn last, so a handle is never buried under a ray. Each one is a focus
+     stop with its own name, which is the keyboard route to the same number. */
+  Eye.prototype.drawHandles = function () {
+    var self = this;
+    var t = this.t();
+    this.handles().forEach(function (h) {
+      var at = self.handleXY(h);
+      var dot = svgEl("circle", {
+        "class": "eopt__grab", cx: round1(at.x), cy: round1(at.y), r: 7,
+        tabindex: "0", role: "slider", "data-key": h.key,
+        "aria-label": t.ctl[h.key] || h.key,
+        "aria-valuemin": h.min, "aria-valuemax": h.max,
+        "aria-valuenow": round2(self.s[h.key])
+      }, self.stage);
+      svgEl("title", {}, dot).textContent = t.ctl[h.key] || h.key;
+    });
   };
 
   Eye.prototype.handleAt = function (p) {
-    var s = this.s;
-    if (s.kind === "none") return false;
-    var x = s.kind === "glasses" ? CORNEA_X - VERTEX : CORNEA_X + 0.4;
-    var h = (s.kind === "glasses" ? 11 : 6.2) + 3.4;
-    var dx = (p.x - x) * this.sc;
-    var dy = (p.y - h) * this.sc;
-    return Math.hypot(dx, dy) <= GRAB_PX;
+    var list = this.handles();
+    var best = null;
+    var bestD = GRAB_PX;
+    for (var i = 0; i < list.length; i += 1) {
+      var at = this.handleXY(list[i]);
+      var d = Math.hypot(p.px - at.x, p.py - at.y);
+      if (d <= bestD) { bestD = d; best = list[i]; }
+    }
+    return best;
   };
 
-  /* Dragging the lens up and down changes its power. It is the one gesture the
-     whole applet needs, and it is the gesture an optician makes with a trial
-     lens: stronger, weaker, until it sits. */
+  Eye.prototype.handleFor = function (key) {
+    var list = this.handles();
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].key === key) return list[i];
+    }
+    return null;
+  };
+
+  /* Dragging a dot and nudging it with the arrow keys are the same edit. The
+     picture is rebuilt on every change, so the focused dot is destroyed and
+     has to be found again by its key, or the keyboard route works once. */
   Eye.prototype.bindPointer = function () {
     var self = this;
     this.stage.addEventListener("pointerdown", function (ev) {
       var p = self.toStage(ev.clientX, ev.clientY);
-      if (!self.handleAt(p)) return;
-      self.drag = { y0: p.y, power0: self.s.power };
+      var h = self.handleAt(p);
+      if (!h) return;
+      self.drag = { h: h, x: p.x, y: p.y, px: p.px, py: p.py,
+                    v: self.s[h.key] };
       if (self.stage.setPointerCapture) {
         try { self.stage.setPointerCapture(ev.pointerId); } catch (err) {}
       }
@@ -1256,13 +1608,34 @@
     });
     this.stage.addEventListener("pointermove", function (ev) {
       if (!self.drag) return;
-      var p = self.toStage(ev.clientX, ev.clientY);
-      self.s.power = quarter(self.drag.power0 + (p.y - self.drag.y0) * 0.5);
+      var h = self.drag.h;
+      h.drag(self, self.toStage(ev.clientX, ev.clientY), self.drag);
+      // On the slider's own grid, always. A drag that lands between two steps
+      // leaves the slider showing one number and the model holding another,
+      // which is the two routes disagreeing by a whole step.
+      self.s[h.key] = round2(Math.round(self.s[h.key] / h.step) * h.step);
       self.refresh();
       ev.preventDefault();
     });
     ["pointerup", "pointercancel"].forEach(function (type) {
       self.stage.addEventListener(type, function () { self.drag = null; });
+    });
+    this.stage.addEventListener("keydown", function (ev) {
+      var node = ev.target;
+      var key = node && node.getAttribute && node.getAttribute("data-key");
+      if (!key) return;
+      var dir = { ArrowRight: 1, ArrowUp: 1,
+                  ArrowLeft: -1, ArrowDown: -1 }[ev.key];
+      if (!dir) return;
+      var h = self.handleFor(key);
+      if (!h) return;
+      ev.preventDefault();
+      var step = h.step;
+      self.s[key] = clamp(
+        Math.round((self.s[key] + dir * step) / step) * step, h.min, h.max);
+      self.refresh();
+      var again = self.stage.querySelector('[data-key="' + key + '"]');
+      if (again && again.focus) again.focus();
     });
   };
 
@@ -1289,7 +1662,8 @@
       amplitude: amplitude, vertexTo: vertexTo, refract: refract,
       quarter: quarter,
       consts: { N_EYE: N_EYE, L_EMM: L_EMM, P_EYE: P_EYE, VERTEX: VERTEX,
-                PUPIL: PUPIL, FOV: FOV, CORNEA_X: CORNEA_X, SPAN: SPAN }
+                PUPIL: PUPIL, FOV: FOV, CORNEA_X: CORNEA_X, SPAN: SPAN,
+                VSPAN: VSPAN, SUN_X: SUN_X, SUN_Y: SUN_Y }
     };
   }
 

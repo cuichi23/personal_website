@@ -29,15 +29,19 @@ morgen wieder aufmachst. · **En español:** elige tu idioma arriba a la derecha
 de cada recuadro. · **En français :** choisis ta langue en haut à droite de
 chaque encadré.
 
-## Stumme Karte — the blind map of Europe {: #stumme-karte }
+## Stumme Karte — the blind map {: #stumme-karte }
 
-170 names, five at a time, dragged onto a map that carries every coastline,
+Names, five at a time, dragged onto a map that carries every coastline,
 river, mountain ridge and capital dot and not one label. A name that lands
 correctly stays on the map, so the map fills up while you play. Countries,
 capitals, seas, rivers, mountain ranges, islands and landmarks, at three
 levels of difficulty, with zoom and full screen for the small countries.
 
-<div class="ebm" data-map="/media/europe-blind-map/map.json"><noscript>The map
+Two maps: **Europe** with 170 names and the **world** with 526, chosen at the
+top. They keep separate scores, because both of them know a London.
+
+<div class="ebm" data-map="/media/europe-blind-map/map.json"
+     data-map-world="/media/europe-blind-map/world.json"><noscript>The map
 needs JavaScript. / Die Karte braucht JavaScript.</noscript></div>
 
 <script defer src="/media/europe-blind-map/applet.js"></script>

@@ -94,6 +94,37 @@ makes the object a silhouette and makes the light look like it is being
 pushed through the thing rather than coming off it. There is a sun above
 and to the right now, and the object is lit from the front.
 
+## Two ways to change anything {: #handles }
+
+Every number in the model has a slider under the picture and a fat dot on the
+thing it belongs to, and the two are the same number. Drag the lens up and
+down for its power, or push it onto the eye and it becomes a contact lens.
+Pull the retina to make the eye longer or shorter. Move what is being looked
+at to change the distance. Drag the eye's own lens for the age, the cornea for
+the astigmatism, the card on the right to turn the axis. Each dot is also a
+focus stop, so Tab and the arrow keys reach all of it.
+
+This is not decoration. **The hand goes to the thing, not to a slider labelled
+with the thing**, which is the difference between a diagram and an instrument,
+and in a shop it is the difference between showing somebody their eye and
+showing them a control panel.
+
+Keeping two routes to one number is also how they go wrong, so the browser
+harness drags every handle in every state and fails if a slider and its dot
+disagree. It found two real faults doing it: a drag could land between two
+slider steps, leaving the slider showing one number while the model held
+another, and the ageing eye offered a handle for an axial length its panel
+deliberately hides. Both are fixed at the source — a drag now lands on the
+slider's own grid, and the list of controls decides what is draggable.
+
+The button in the top right corner is **full screen**, on this applet and on
+the other two. That is the one that matters in a shop: the screen gets turned
+round, and a picture that filled a column in a web page has to fill a monitor.
+Making it do that turned up a third fault, which had been there all along — the
+drawing took its scale from the width alone, so a stage much wider than it was
+tall quietly cropped the top off, sun first. It now takes the scale from
+whichever direction runs out first.
+
 ## What it does not do {: #limits }
 
 **There is no acuity number.** A geometric blur circle overstates the loss
@@ -168,8 +199,15 @@ by reasoning about it and right by rendering both and looking.
 *Auf Deutsch, für das Gespräch am Stuhl.* Oben links wählen Sie zwischen
 **Beratung** und **Kindermodus**, oben rechts die Sprache. In der Beratung
 stellen Sie links ein, was das Auge hat, und rechts daneben, womit es
-korrigiert wird. Das Glas lässt sich auch direkt im Bild am dicken Punkt
-ziehen, so wie man ein Messglas stärker oder schwächer wählt.
+korrigiert wird.
+
+**Alles davon geht auch direkt im Bild: jeder dicke Punkt sitzt auf dem Ding,
+das er verändert.** Das Glas zieht man stärker oder schwächer, so wie man ein
+Messglas wählt, und schiebt es auf das Auge, dann ist es eine Kontaktlinse.
+An der Netzhaut zieht man das Auge länger oder kürzer, am Betrachteten die
+Entfernung, an der Augenlinse das Alter, an der Hornhaut die Verkrümmung und
+an der Karte rechts die Achse. Oben rechts im Bild ist der **Vollbild**-Knopf
+— dafür, dass Sie den Schirm umdrehen. Escape beendet es wieder.
 
 Drei Dinge, die sich am Bild schneller erklären als mit Worten. Erstens:
 Der Brennpunkt liegt vor oder hinter der Netzhaut, und das Glas schiebt

@@ -26,7 +26,7 @@
 <script src="/media/eye-optics/applet.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  setTimeout(function () {
+  function run() {
     var lines = [];
     var good = true;
     function check(label, ok, note) {
@@ -42,11 +42,16 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     var C = hook.consts;
 
-    function client(x, y) {
+    function clientPx(sx, sy) {
       var m = eye.stage.getScreenCTM();
-      var sx = eye.X(x);
-      var sy = eye.Y(y);
       return { x: m.a * sx + m.c * sy + m.e, y: m.b * sx + m.d * sy + m.f };
+    }
+    function client(x, y) {
+      return clientPx(eye.X(x), eye.Y(y));
+    }
+    function atHandle(h) {
+      var p = eye.handleXY(h);
+      return clientPx(p.x, p.y);
     }
     function fire(type, pt) {
       eye.stage.dispatchEvent(new PointerEvent(type, {
@@ -136,24 +141,85 @@ document.addEventListener("DOMContentLoaded", function () {
             letters.length ? letters[0].getAttribute("transform") : "none");
     }
 
-    // ---- dragging the lens changes its power
-    lines.push("the lens:");
-    eye.s.mode = "advice";
+    // ---- the handles on the schematic
+    //
+    // Every number the sliders set must also be reachable by dragging the
+    // thing it belongs to, and the two routes must end in the same state.
+    // This is the check that keeps them from drifting apart: a slider added
+    // without a handle, or a handle whose key no slider owns, fails here.
+    lines.push("the handles:");
+    ["myopia", "presbyopia", "astig"].forEach(function (def) {
+      eye.s.mode = "advice";
+      eye.s.relax = false;
+      eye.s.defect = def;
+      eye.presetFor(def);
+      eye.s.kind = "glasses";
+      eye.show();
+
+      var handles = eye.handles();
+      var hKeys = handles.map(function (h) { return h.key; }).sort();
+      var sKeys = Object.keys(eye.inputs).sort();
+      lines.push("  " + def + ":");
+      check("  a dot is drawn for every handle",
+            eye.stage.querySelectorAll(".eopt__grab").length === handles.length,
+            handles.length + " handles");
+      check("  every slider has a handle too",
+            sKeys.every(function (k) { return hKeys.indexOf(k) >= 0; }),
+            "sliders " + sKeys.join(",") + " / handles " + hKeys.join(","));
+      check("  and every handle has a slider",
+            hKeys.every(function (k) { return sKeys.indexOf(k) >= 0; }));
+
+      handles.forEach(function (h) {
+        var was = eye.s[h.key];
+        // Both ways, because a handle that starts at the end of its range
+        // cannot move further that way and clampState puts it straight back.
+        [[-42, 34], [42, -34]].forEach(function (d) {
+          if (eye.s[h.key] !== was) return;
+          var from = atHandle(h);
+          var to = { x: from.x + d[0], y: from.y + d[1] };
+          fire("pointerdown", from);
+          fire("pointermove", to);
+          fire("pointerup", to);
+        });
+        check("    dragging " + h.key + " moved it", eye.s[h.key] !== was,
+              was + " -> " + eye.s[h.key]);
+        check("      and the slider followed",
+              !eye.inputs[h.key]
+                || Math.abs(parseFloat(eye.inputs[h.key].value)
+                            - eye.s[h.key]) < 1e-9,
+              eye.inputs[h.key] ? eye.inputs[h.key].value : "no slider");
+        check("      and it stayed in range",
+              eye.s[h.key] >= h.min - 1e-9 && eye.s[h.key] <= h.max + 1e-9,
+              String(eye.s[h.key]));
+      });
+
+      // the keyboard route reaches the same number
+      var first = eye.handles()[0];
+      var dot = eye.stage.querySelector('[data-key="' + first.key + '"]');
+      var before2 = eye.s[first.key];
+      dot.focus();
+      dot.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp",
+                                                       bubbles: true }));
+      check("  an arrow key nudges " + first.key + " by one step",
+            Math.abs(eye.s[first.key] - before2 - first.step) < 1e-9,
+            before2 + " -> " + eye.s[first.key]);
+      check("  and the focus survived the redraw",
+            document.activeElement
+              && document.activeElement.getAttribute("data-key") === first.key);
+    });
+
+    // the children's mode hands over one handle and keeps the eye out of
+    // reach: a child who can drag the retina can make the round unwinnable
+    eye.s.mode = "kids";
+    eye.s.relax = true;
     eye.s.defect = "myopia";
-    eye.presetFor("myopia");
-    eye.s.kind = "glasses";
     eye.show();
-    var x = C.CORNEA_X - C.VERTEX;
-    var from = client(x, 11 + 3.4);
-    var before = eye.s.power;
-    fire("pointerdown", from);
-    fire("pointermove", { x: from.x, y: from.y + 60 });
-    fire("pointerup", { x: from.x, y: from.y + 60 });
-    check("dragging the lens changed its power", eye.s.power !== before,
-          before + " -> " + eye.s.power);
-    check("  and it landed on a quarter diopter",
-          Math.abs(eye.s.power * 4 - Math.round(eye.s.power * 4)) < 1e-9,
-          String(eye.s.power));
+    check("  children's mode leaves only the lens",
+          eye.handles().length === 1 && eye.handles()[0].key === "power",
+          eye.handles().map(function (h) { return h.key; }).join(","));
+    eye.s.mode = "advice";
+    eye.s.relax = false;
+    eye.show();
 
     // ---- the children's mode
     lines.push("children:");
@@ -184,6 +250,49 @@ document.addEventListener("DOMContentLoaded", function () {
     check("  and a second star is not handed out for the same round",
           eye.stars === stars1, String(eye.stars));
 
+    // ---- full screen
+    //
+    // The pinned flavour is the one a script can reach; the native one needs
+    // a user gesture. Both end in the same class, so this covers the layout.
+    lines.push("full screen:");
+    eye.s.defect = "myopia";
+    eye.presetFor("myopia");
+    eye.show();
+    var h0 = eye.H;
+    var w0 = eye.W;
+    eye.pinFull(true);
+    eye.redraw();
+    check("the mount wears the full-screen class",
+          eye.mount.classList.contains("eopt--fsmode"));
+    check("  the applet knows it", eye.full === true);
+    check("  the stage grew", eye.W > w0 || eye.H > h0,
+          w0 + "x" + h0 + " -> " + eye.W + "x" + eye.H);
+    check("  the button offers the way out",
+          eye.fullButton.textContent === "\u2715");
+    // The bug full screen exposes: a stage far wider than it is tall took its
+    // scale from the width alone and cropped the sun off the top.
+    check("  the picture still fits top to bottom",
+          eye.sc * C.VSPAN <= eye.H + 1,
+          "needs " + Math.round(eye.sc * C.VSPAN) + " of " + eye.H);
+    check("  and the sun is inside the stage",
+          eye.Y(C.SUN_Y) > 0 && eye.Y(C.SUN_Y) < eye.H,
+          "sun at y " + Math.round(eye.Y(C.SUN_Y)));
+    check("  the card sits next to the side view, not across a gap",
+          Math.abs(eye.panelX - (eye.x0 + C.SPAN * eye.sc)) < 1,
+          "panel at " + Math.round(eye.panelX));
+    check("  a handle is still where it is drawn",
+          (function () {
+            var h = eye.handles()[0];
+            var at = eye.handleXY(h);
+            var dot = eye.stage.querySelector('[data-key="' + h.key + '"]');
+            return Math.abs(Number(dot.getAttribute("cx")) - at.x) < 1.1;
+          }()));
+    eye.pinFull(false);
+    eye.redraw();
+    check("leaving full screen puts it back",
+          !eye.mount.classList.contains("eopt--fsmode")
+            && Math.abs(eye.W - w0) < 2, eye.W + " vs " + w0);
+
     // ---- the languages
     lines.push("languages:");
     var seen = {};
@@ -204,6 +313,17 @@ document.addEventListener("DOMContentLoaded", function () {
     lines.unshift(good ? "=== BROWSER OK ===" : "=== BROWSER PROBLEMS ===");
     document.getElementById("report").textContent = lines.join("\n");
     document.title = good ? "BROWSER OK" : "BROWSER PROBLEMS";
+  }
+  setTimeout(function () {
+    // Without this the page sits at "running…" when anything throws, which
+    // reads exactly like a stale cached applet and wastes the next hour.
+    try {
+      run();
+    } catch (err) {
+      document.getElementById("report").textContent =
+        "=== BROWSER PROBLEMS ===\nthrew: " + (err && err.stack || err);
+      document.title = "BROWSER PROBLEMS";
+    }
   }, 0);
 });
 </script>

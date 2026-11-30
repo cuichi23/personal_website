@@ -89,13 +89,56 @@ document.addEventListener("DOMContentLoaded", function () {
               !!lab.stage.querySelector(".olab__panel"));
         check("  and it sits right of the side view",
               Number(lab.stage.querySelector(".olab__panel")
-                .getAttribute("x")) >= lab.W - lab.panelW - 1);
+                .getAttribute("x")) >= lab.panelX - 1);
         check("  the side view still fits the span",
-              Math.abs(lab.X(station.span) - (lab.W - lab.panelW)) < 1,
-              lab.X(station.span).toFixed(1) + " vs "
-                + (lab.W - lab.panelW));
+              Math.abs(lab.X(station.span) - lab.panelX) < 1,
+              lab.X(station.span).toFixed(1) + " vs " + lab.panelX.toFixed(1));
+        check("  the panel starts where the side view ends",
+              Math.abs(lab.panelX - (lab.x0 + station.span * lab.sc)) < 1);
       }
     });
+
+    // Full screen. Only the pinned flavour is reachable from a script, but
+    // both end in the same class, so the layout is the same layout.
+    lines.push("full screen:");
+    lab.show("bench");
+    var w0 = lab.W;
+    var h0 = lab.H;
+    var half0 = lab.halfY;
+    lab.pinFull(true);
+    lab.redraw();
+    check("the mount wears the full-screen class",
+          lab.mount.classList.contains("olab--fsmode"));
+    check("  the applet knows it", lab.full === true);
+    check("  the stage changed size", lab.W !== w0 || lab.H !== h0,
+          w0 + "x" + h0 + " -> " + lab.W + "x" + lab.H);
+    check("  the button offers the way out",
+          lab.fullButton.textContent === "\u2715");
+    // The bug full screen exposes: a stage far wider than it is tall took its
+    // scale from the width alone and cropped the station to a strip.
+    check("  the station keeps room above and below the axis",
+          lab.halfY >= 0.26 * lab.span - 0.01,
+          lab.halfY.toFixed(1) + " of " + lab.span + " cm");
+    check("  and the drawing is still inside the stage",
+          lab.X(0) >= -0.01 && lab.X(lab.span) <= lab.W + 0.01);
+    check("  a drag still lands where the picture is",
+          (function () {
+            var st = hook.stations.filter(function (s) {
+              return s.id === "bench"; })[0];
+            var hs = st.handles(lab.state.bench, lab.d);
+            var was = JSON.stringify(lab.state.bench);
+            var from = client(hs[0].x, hs[0].y);
+            fire("pointerdown", from);
+            fire("pointermove", { x: from.x - 50, y: from.y });
+            fire("pointerup", { x: from.x - 50, y: from.y });
+            return JSON.stringify(lab.state.bench) !== was;
+          }()));
+    lab.pinFull(false);
+    lab.redraw();
+    check("leaving full screen puts it back",
+          !lab.mount.classList.contains("olab--fsmode")
+            && Math.abs(lab.halfY - half0) < 0.5,
+          lab.halfY.toFixed(1) + " vs " + half0.toFixed(1));
 
     // the language switch has to reach the station names, the lead and a task
     lines.push("languages:");

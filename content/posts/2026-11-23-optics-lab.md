@@ -42,7 +42,10 @@ JavaScript.</noscript></div>
 Sprache: **DE · EN · ES · FR**. Jede Station erklärt sich in drei, vier
 Sätzen, dann darfst du ziehen. Die dicken orangenen Punkte im Bild fasst du
 mit der Maus oder mit dem Finger an; die Regler darunter tun genau dasselbe
-und gehen auch mit der Tastatur. Unter dem Bild stehen die Aufgaben. Die
+und gehen auch mit der Tastatur. Oben rechts im Bild sitzt der Knopf für
+**Vollbild** – damit füllt das Labor den ganzen Schirm, was am Beamer und am
+Tablet der Unterschied zwischen Zuschauen und Mitmachen ist. Escape bringt
+dich zurück. Unter dem Bild stehen die Aufgaben. Die
 prüfen sich selbst: sobald es stimmt, hakt sich die Aufgabe ab und bleibt
 abgehakt, auch wenn du die Seite später wieder aufmachst.
 

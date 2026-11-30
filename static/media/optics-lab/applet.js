@@ -33,6 +33,8 @@
       name: "Strahlenoptik",
       station: "Station",
       tasks: "Aufgaben",
+      full: "Vollbild",
+      exitFull: "Vollbild verlassen",
       solved: "%a von %b gelöst",
       reset: "Aufgaben zurücksetzen",
       resetAsk: "Alle gelösten Aufgaben zurücksetzen?",
@@ -173,6 +175,8 @@
       name: "Ray optics",
       station: "Station",
       tasks: "Tasks",
+      full: "Full screen",
+      exitFull: "Leave full screen",
       solved: "%a of %b solved",
       reset: "Clear tasks",
       resetAsk: "Clear all solved tasks?",
@@ -311,6 +315,8 @@
       name: "Óptica geométrica",
       station: "Estación",
       tasks: "Tareas",
+      full: "Pantalla completa",
+      exitFull: "Salir de pantalla completa",
       solved: "%a de %b resueltas",
       reset: "Borrar las tareas",
       resetAsk: "¿Borrar todas las tareas resueltas?",
@@ -454,6 +460,8 @@
       name: "Optique géométrique",
       station: "Station",
       tasks: "Défis",
+      full: "Plein écran",
+      exitFull: "Quitter le plein écran",
       solved: "%a sur %b résolus",
       reset: "Effacer les défis",
       resetAsk: "Effacer tous les défis résolus ?",
@@ -610,6 +618,18 @@
     ".olab__head{margin:0 0 0.3rem;font-size:1.05em;font-weight:600}",
     ".olab__lead{margin:0 0 0.8rem;font-size:0.95em;color:var(--ink-soft,#444)}",
     ".olab__stagewrap{position:relative;border:1px solid var(--rule,#ddd);border-radius:10px;overflow:hidden;background:#fdfcf8}",
+    ".olab__tools{position:absolute;top:0.4rem;right:0.4rem;display:flex;gap:0.25rem;z-index:2}",
+    ".olab__tool{width:2.1rem;height:2.1rem;display:flex;align-items:center;justify-content:center;border:1px solid rgba(27,39,51,0.45);border-radius:7px;background:#fff;box-shadow:0 1px 3px rgba(27,39,51,0.22);color:#1b2733;font:inherit;font-size:1.05rem;line-height:1;cursor:pointer;padding:0}",
+    ".olab__tool:hover{border-color:var(--accent,#b4620e);color:var(--accent,#b4620e)}",
+    // Full screen the same two ways as the blind map: the Fullscreen API
+    // where it works, and a pinned overlay where it does not (iPhone).
+    // Both wear --fsmode, so there is one set of layout rules.
+    ".olab--fsfix{position:fixed;inset:0;z-index:99999}",
+    ".olab--fsmode{display:flex;flex-direction:column;margin:0;border:0;border-radius:0;padding:0.7rem 0.9rem 0.9rem;overflow:auto}",
+    ".olab--fsmode .olab__bar,.olab--fsmode .olab__head,.olab--fsmode .olab__lead,.olab--fsmode .olab__out,.olab--fsmode .olab__ctls,.olab--fsmode .olab__say,.olab--fsmode .olab__tasks,.olab--fsmode .olab__foot{flex:0 0 auto}",
+    ".olab--fsmode .olab__stagewrap{flex:1 1 auto;min-height:12rem}",
+    ".olab--fsmode .olab__stage{width:100%;height:100%}",
+    ".olab--fsmode .olab__help{display:none}",
     ".olab__stage{display:block;width:100%;height:auto;touch-action:none;user-select:none}",
     ".olab__stage:focus-visible{outline:3px solid var(--accent,#b4620e);outline-offset:-3px}",
     // Everything inside the stage is measured in CSS pixels, because the
@@ -1562,9 +1582,12 @@
     this.halfY = 20;
     this.span = 100;
     this.panelW = 0;
+    this.x0 = 0;
+    this.panelX = 0;
     this.uid = (UID += 1);
     this.defs = null;
     this.nDef = 0;
+    this.full = false;
     this.build();
     this.show(STATIONS[0].id);
   }
@@ -1614,7 +1637,22 @@
 
     this.wrap = el("div", "olab__stagewrap", this.mount);
     this.stage = svgEl("svg", { "class": "olab__stage", role: "img" }, this.wrap);
+    var tools = el("div", "olab__tools", this.wrap);
+    this.fullButton = el("button", "olab__tool", tools, "\u2922");
+    this.fullButton.type = "button";
+    this.fullButton.addEventListener("click", function () {
+      self.setFull(!self.full);
+    });
     this.bindPointer();
+    document.addEventListener("fullscreenchange", function () {
+      self.syncFull();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape"
+          && self.mount.classList.contains("olab--fsfix")) {
+        self.pinFull(false);
+      }
+    });
 
     this.outRow = el("div", "olab__out", this.mount);
     this.ctlRow = el("div", "olab__ctls", this.mount);
@@ -1663,6 +1701,9 @@
     this.say.className = "olab__say";
     this.buildTasks();
     this.buildControls();
+    // syncFull() carries the button's label, so it has to run on a language
+    // change as well as on an actual toggle.
+    this.syncFull();
     this.layout();
     this.refresh();
   };
@@ -1737,17 +1778,42 @@
 
   // ------------------------------------------------------------- the view
 
+  /* How much of a station's span it needs above and below the axis. It is
+     the proportion the stations were drawn to, so using it as a floor leaves
+     every existing layout untouched and only bites where the stage is far
+     wider than it is tall -- which is what full screen makes of it. */
+  var VFRAC = 0.26;
+
   Lab.prototype.layout = function () {
     var width = this.wrap.clientWidth || 640;
     this.W = width;
-    this.H = Math.round(clamp(width * 0.52, 240, 430));
+    // In full screen the stage takes whatever height the flex column leaves
+    // it. Keeping the width-derived height there would letterboard the whole
+    // bench into a strip across the middle of a large screen.
+    var tall = this.full ? this.wrap.clientHeight : 0;
+    this.H = tall > 160 ? Math.round(tall)
+      : Math.round(clamp(width * 0.52, 240, 430));
     // A station that catches light on a screen keeps a strip on the right for
     // the face-on view of it. Everything else only gets narrower: the span in
     // centimetres still maps onto the part of the width left over, so no
     // geometry changes, only the scale.
     this.panelW = this.station && this.station.view
       ? Math.round(clamp(width * 0.26, 96, 200)) : 0;
-    this.sc = (this.W - this.panelW) / this.span;
+    // In full screen the stage can be twice as wide as the page ever made
+    // it. Scaling by the width alone would then crop the station to a strip
+    // across the middle, so the height gets a say and the side view is
+    // centred in the width that is left.
+    var scW = (this.W - this.panelW) / this.span;
+    this.sc = this.full
+      ? Math.min(scW, (this.H / 2) / (VFRAC * this.span))
+      : scW;
+    // The side view and the panel travel together and are centred as
+    // one. Pinning the panel to the right edge instead leaves it
+    // stranded across a gap whenever the height caps the scale, which
+    // is every full screen.
+    var viewW = this.span * this.sc;
+    this.x0 = Math.max(0, (this.W - this.panelW - viewW) / 2);
+    this.panelX = this.x0 + viewW;
     this.halfY = (this.H / 2) / this.sc;
     this.stage.setAttribute("viewBox", "0 0 " + this.W + " " + this.H);
     this.stage.setAttribute("width", String(this.W));
@@ -1757,11 +1823,59 @@
   Lab.prototype.relayout = function () {
     var width = this.wrap.clientWidth || 640;
     if (!width || Math.abs(width - this.W) < 1) return;
+    this.redraw();
+  };
+
+  Lab.prototype.redraw = function () {
     this.layout();
     this.refresh();
   };
 
-  Lab.prototype.X = function (x) { return x * this.sc; };
+  // ------------------------------------------------------- full screen
+  //
+  // Two routes to one layout, copied from the blind map so the three applets
+  // on this site behave the same way. Where the Fullscreen API works the
+  // browser supplies the backdrop; where it refuses, the applet pins itself
+  // over the page instead. Both end up wearing olab--fsmode.
+
+  Lab.prototype.setFull = function (want) {
+    var self = this;
+    if (want) {
+      if (this.mount.requestFullscreen) {
+        var opened = this.mount.requestFullscreen();
+        if (opened && opened.catch) {
+          opened.catch(function () { self.pinFull(true); });
+        }
+      } else {
+        this.pinFull(true);
+      }
+    } else if (document.fullscreenElement === this.mount) {
+      if (document.exitFullscreen) document.exitFullscreen();
+    } else {
+      this.pinFull(false);
+    }
+    window.setTimeout(function () { self.syncFull(); }, 0);
+  };
+
+  Lab.prototype.pinFull = function (want) {
+    this.mount.classList.toggle("olab--fsfix", want);
+    document.documentElement.style.overflow = want ? "hidden" : "";
+    this.syncFull();
+  };
+
+  Lab.prototype.syncFull = function () {
+    var self = this;
+    var t = this.t();
+    this.full = document.fullscreenElement === this.mount
+      || this.mount.classList.contains("olab--fsfix");
+    this.mount.classList.toggle("olab--fsmode", this.full);
+    this.fullButton.textContent = this.full ? "\u2715" : "\u2922";
+    this.fullButton.title = this.full ? t.exitFull : t.full;
+    this.fullButton.setAttribute("aria-label", this.fullButton.title);
+    window.requestAnimationFrame(function () { self.redraw(); });
+  };
+
+  Lab.prototype.X = function (x) { return this.x0 + x * this.sc; };
 
   Lab.prototype.Y = function (y) { return this.H / 2 - y * this.sc; };
 
@@ -1877,7 +1991,8 @@
     var pad = 12;
     var inner = this.panelW - 2 * pad;
     var side = Math.max(36, Math.min(inner, this.H - 2 * pad - 26));
-    return { cx: this.W - this.panelW / 2, cy: this.H / 2 - 4, s: side };
+    return { cx: this.panelX + this.panelW / 2, cy: this.H / 2 - 4,
+             s: side };
   };
 
   Lab.prototype.pNode = function (tag, cls, attrs, opt) {
@@ -1978,8 +2093,8 @@
     });
     if (this.station.view && this.panelW > 0) {
       var box = this.panelBox();
-      this.pLine("olab__panelrule", this.W - this.panelW, 6,
-                 this.W - this.panelW, this.H - 6);
+      this.pLine("olab__panelrule", this.panelX, 6,
+                 this.panelX, this.H - 6);
       this.station.view(this, s, this.d, this.t(), box);
     }
   };
@@ -2070,7 +2185,7 @@
     var inv = ctm.inverse();
     var sx = inv.a * clientX + inv.c * clientY + inv.e;
     var sy = inv.b * clientX + inv.d * clientY + inv.f;
-    return [sx / this.sc, (this.H / 2 - sy) / this.sc];
+    return [(sx - this.x0) / this.sc, (this.H / 2 - sy) / this.sc];
   };
 
   Lab.prototype.bindPointer = function () {

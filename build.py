@@ -311,7 +311,8 @@ def asset_version(*relative: str) -> str:
     return digest.hexdigest()[:8]
 
 
-MEDIA_URL = re.compile(r'((?:src|href|data-map)=")(/media/[^"?#]+)(")')
+MEDIA_URL = re.compile(
+    r'((?:src|href|data-map-world|data-map)=")(/media/[^"?#]+)(")')
 
 _MEDIA_STAMP: dict[str, str] = {}
 
