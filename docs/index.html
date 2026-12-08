@@ -31,8 +31,8 @@
     if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="/assets/css/fonts.css?v=07eda313">
-<link rel="stylesheet" href="/assets/css/site.css?v=07eda313">
+<link rel="stylesheet" href="/assets/css/fonts.css?v=dd464aee">
+<link rel="stylesheet" href="/assets/css/site.css?v=dd464aee">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -72,13 +72,14 @@
   <figure class="hero__figure">
     <div class="clocks">
       <canvas class="clocks__canvas" data-coupled-clocks width="900" height="420"
-              role="img" aria-label="Twelve coupled clock signals drifting into a common rhythm"></canvas>
+              role="img" aria-label="Twelve mutually delay-coupled oscillators.
+              Drag across them to push them apart and watch them lock again."></canvas>
       <div class="clocks__readout" aria-hidden="true">
-        <span class="clocks__label">No reference clock</span>
-        <span class="clocks__value"><span data-clocks-order>0.00</span><span class="clocks__unit">R</span></span>
+        <span class="clocks__label" data-clocks-state>settling</span>
+        <span class="clocks__value"><span data-clocks-order>0</span><span class="clocks__unit">&#176; apart</span></span>
       </div>
     </div>
-    <figcaption>Twelve mutually delay-coupled clocks, integrated in your browser from the same phase model used in the papers below. No reference clock, no master. The strokes turn amber once the order parameter passes 0.95.</figcaption>
+    <figcaption>Twelve mutually delay-coupled oscillators, integrated in your browser from the same phase model used in the papers below. No reference clock, no master. Drag or swipe across them and watch the ring find its way back. The delay is a quarter of a period, and at that delay two states are stable: every hand pointing the same way, or the two interleaved groups pointing opposite ways. Which one it settles into depends only on how you pushed it.</figcaption>
   </figure>
 </section>
 
@@ -495,7 +496,7 @@ computation, and how research moves out of the institute and into a product.
           <p class="post-list__date">23 November 2026</p>
           <div>
             <h3 class="post-list__title"><a href="/projects/optics-lab/">Strahlenoptik: a small optics lab</a></h3>
-            <p class="post-list__summary">Five stations of ray optics to take hold of: light and shadow, the law of reflection, refraction and total reflection, the focal point of a lens, and an optical bench with a light source, an object, a lens on a rail and a projection screen. Every station carries a short explanation and tasks that check themselves. German, English, Spanish and French.</p>
+            <p class="post-list__summary">Five stations of ray optics to take hold of: light and shadow, the law of reflection, refraction and total reflection, the focal point of a lens, and an optical bench with a sunlit object, a lens on a rail and a projection screen. Every station carries a short explanation and tasks that check themselves. German, English, Spanish and French.</p>
           </div>
         </li>
         <li class="post-list__item">
@@ -547,6 +548,6 @@ computation, and how research moves out of the institute and into a product.
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
-<script defer src="/assets/js/site.js?v=07eda313"></script>
+<script defer src="/assets/js/site.js?v=dd464aee"></script>
 </body>
 </html>

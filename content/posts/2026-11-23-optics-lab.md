@@ -5,7 +5,7 @@ date: 2026-11-23
 summary: >-
   Five stations of ray optics to take hold of: light and shadow, the law of
   reflection, refraction and total reflection, the focal point of a lens, and
-  an optical bench with a light source, an object, a lens on a rail and a
+  an optical bench with a sunlit object, a lens on a rail and a
   projection screen. Every station carries a short explanation and tasks that
   check themselves. German, English, Spanish and French.
 tags:
@@ -56,7 +56,11 @@ Einfallswinkel gleich Ausfallswinkel, gemessen zum Lot. **Brechung** zeigt,
 warum ein Stab im Wasser geknickt aussieht, und den Grenzwinkel, ab dem gar
 kein Licht mehr herauskommt. **Brennpunkt** sammelt paralleles Licht in einem
 Punkt. Und im **optischen Labor** steht dann alles zusammen auf der
-Linsenschiene: Lampe, Gegenstand, Linse, Projektionswand.
+Linsenschiene: Gegenstand, Linse, Projektionswand. Die Schiene zählt von
+der Linse aus — der Gegenstand steht im Minus, das Bild im Plus —, damit du
+g und b direkt ablesen kannst, statt sie auszurechnen. g und b selbst sind
+Abstände und bleiben positiv, so wie in der Abbildungsgleichung
+*1/f = 1/g + 1/b*.
 
 *Para los niños:* elige el idioma arriba a la derecha — **ES**. · *Pour les
 enfants :* choisis la langue en haut à droite — **FR**.

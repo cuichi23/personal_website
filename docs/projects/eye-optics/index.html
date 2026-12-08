@@ -31,8 +31,8 @@
     if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="/assets/css/fonts.css?v=07eda313">
-<link rel="stylesheet" href="/assets/css/site.css?v=07eda313">
+<link rel="stylesheet" href="/assets/css/fonts.css?v=dd464aee">
+<link rel="stylesheet" href="/assets/css/site.css?v=dd464aee">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -88,7 +88,7 @@ not the number. It is whether they have been helped.</p>
 <div class="eopt"><noscript>The applet needs JavaScript. / Das Applet
 braucht JavaScript.</noscript></div>
 
-<script defer src="/media/eye-optics/applet.js?v=f918d5be"></script>
+<script defer src="/media/eye-optics/applet.js?v=6df352d9"></script>
 
 <h2 id="model">What the model is</h2>
 <p>A reduced eye. One refracting plane at the cornea with power <span class="math math--inline" data-tex="P">$P$</span>, a retina
@@ -210,6 +210,15 @@ distance and age, the widest disagreement between the blur circle the
 numbers claim and the spread the drawn rays actually land in is below
 <span class="math math--inline" data-tex="10^{-9}">$10^{-9}$</span> mm. If those two ever drift apart, the picture is lying about the
 number printed beside it.</p>
+<p>The harness also holds the drawing to the arithmetic in one more place,
+after a reader spotted that a perfectly corrected eye showed its focus
+sitting just <em>behind</em> the retina. It did: the retina arc had been inset
+slightly from the globe wall to keep a cosmetic gap, which put the drawn
+retina half a millimetre in front of the plane the model computes with. The
+proof now checks, at four axial lengths, that the arc meets <code>CORNEA_X + L</code>,
+and that a corrected eye's focus dot lands on it. <strong>A drawing that is a
+little bit decorative about the one thing the applet is about is not a
+drawing, it is a wrong answer.</strong></p>
 <p><code>tools/eye_dom_proof.html</code> checks the half that needs a browser. Most of it
 is routine, except for one thing that is not: the astigmatic smear has to
 be turned to the axis, <code>feGaussianBlur</code> only blurs along x and y, and the
@@ -288,6 +297,6 @@ Browser.</p></div>
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
-<script defer src="/assets/js/site.js?v=07eda313"></script>
+<script defer src="/assets/js/site.js?v=dd464aee"></script>
 </body>
 </html>

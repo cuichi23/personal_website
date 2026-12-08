@@ -152,7 +152,10 @@
             + "gar nicht knickt; und einer durch den vorderen Brennpunkt, der "
             + "hinter der Linse parallel weiterläuft. Wo sie sich treffen, ist "
             + "das Bild. Rechts neben der Schiene siehst du die Wand von "
-            + "vorne: nur dort ist zu sehen, ob das Bild scharf ist.",
+            + "vorne: nur dort ist zu sehen, ob das Bild scharf ist."
+            + " Die Schiene z\u00e4hlt von der Linse aus: der "
+            + "Gegenstand steht im Minus, das Bild im Plus. g und b "
+            + "sind die Abst\u00e4nde dorthin und deshalb immer positiv.",
           ctl: { objX: "Gegenstand", lensX: "Linse", scrX: "Projektionswand",
                  f: "Brennweite", objH: "Größe des Gegenstands" },
           out: { g: "Gegenstandsweite g", b: "Bildweite b", m: "Bild ist",
@@ -292,7 +295,10 @@
             + "which does not bend at all; and one through the focal point in "
             + "front, which carries on parallel behind the lens. Where they "
             + "meet is the image. Right of the rail you see the screen from "
-            + "the front: that is the only place the sharpness shows.",
+            + "the front: that is the only place the sharpness shows."
+            + " The scale counts from the lens: the object stands "
+            + "at a minus mark and the image at a plus one. g and b "
+            + "are the distances to them, so they stay positive.",
           ctl: { objX: "Object", lensX: "Lens", scrX: "Projection screen",
                  f: "Focal length", objH: "Size of the object" },
           out: { g: "Object distance g", b: "Image distance b", m: "Image is",
@@ -436,7 +442,10 @@
             + "dobla nada; y uno por el foco de delante, que sigue paralelo "
             + "detrás de la lente. Donde se cruzan está la imagen. A la "
             + "derecha del riel ves la pantalla de frente: sólo ahí se ve "
-            + "si la imagen es nítida.",
+            + "si la imagen es nítida."
+            + " La escala cuenta desde la lente: el objeto est\u00e1 "
+            + "en la parte negativa y la imagen en la positiva. g y "
+            + "b son las distancias, as\u00ed que siempre son positivas.",
           ctl: { objX: "Objeto", lensX: "Lente", scrX: "Pantalla",
                  f: "Distancia focal", objH: "Tamaño del objeto" },
           out: { g: "Distancia del objeto g", b: "Distancia de la imagen b",
@@ -582,7 +591,10 @@
             + "pas du tout ; et un par le foyer de devant, qui repart "
             + "parallèle derrière la lentille. Là où ils se croisent se "
             + "trouve l'image. À droite du rail tu vois l'écran de face : "
-            + "c'est le seul endroit où la netteté se voit.",
+            + "c'est le seul endroit où la netteté se voit."
+            + " La graduation compte depuis la lentille : l'objet "
+            + "est du c\u00f4t\u00e9 n\u00e9gatif et l'image du c\u00f4t\u00e9 positif. g et "
+            + "b sont les distances, donc toujours positives.",
           ctl: { objX: "Objet", lensX: "Lentille", scrX: "Écran",
                  f: "Distance focale", objH: "Taille de l'objet" },
           out: { g: "Distance de l'objet g", b: "Distance de l'image b",
@@ -1394,9 +1406,23 @@
     draw: function (lab, s, d, t) {
       lab.line("olab__axis", 0, 0, lab.span, 0);
       lab.rectLab("olab__rail", 1, RAIL_Y, lab.span - 2, 3);
-      for (var cm = 10; cm < 100; cm += 10) {
+      /* The scale counts from the lens, not from the end of the rail. That
+         puts the object at a negative mark and the image at a positive one,
+         which is the structure of the thing: light arrives from the minus
+         side and leaves towards the plus side, and g and b can be read off
+         the rail instead of worked out by subtracting two positions. The
+         ticks travel with the lens so they stay round numbers.
+         g and b themselves stay positive, because the equation under the
+         picture is the one in a German schoolbook, 1/f = 1/g + 1/b. A mark
+         is a place; g and b are lengths. The station text says so. */
+      for (var k = -9; k <= 9; k += 1) {
+        var cm = s.lensX + k * 10;
+        if (cm < 1.5 || cm > lab.span - 1.5) continue;
         lab.line("olab__post", cm, RAIL_Y, cm, RAIL_Y - 1.4);
-        lab.txt("olab__label--small", cm, RAIL_Y - 2, String(cm), "middle", 0, 10);
+        // a real minus sign, not the hyphen String() hands out
+        lab.txt("olab__label--small", cm, RAIL_Y - 2,
+                (k < 0 ? "\u2212" + (-k * 10) : String(k * 10)),
+                "middle", 0, 10);
       }
 
       // The sun stands above and to the right, never behind the object: a

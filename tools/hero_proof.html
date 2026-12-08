@@ -1,0 +1,141 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>hero ring — browser proof</title>
+<!-- Copy into docs/ and open it over the preview server: the absolute
+     /assets/... path only resolves from there, and build.py wipes docs/.
+
+     What this checks is the one claim the hero makes. The delay is a quarter
+     of a period, and at that delay two states are stable: in phase, and the
+     two interleaved groups half a period apart. If only one of them is ever
+     reached, the figure is telling the reader something that is not true.
+
+     It also checks the things a hero has to do: lock from a cold start,
+     scatter under a synthetic drag, and lock again afterwards. -->
+<style>
+  body { font: 14px/1.6 ui-monospace, monospace; margin: 1rem; }
+  pre { white-space: pre-wrap; }
+  .clocks__canvas { width: 640px; aspect-ratio: 8 / 5; display: block; }
+</style>
+<div class="clocks">
+  <canvas class="clocks__canvas" data-coupled-clocks width="640" height="400"></canvas>
+  <div class="clocks__readout">
+    <span data-clocks-state>settling</span>
+    <span><span data-clocks-order>0</span>&#176;</span>
+  </div>
+</div>
+<pre id="report">running…</pre>
+<script>window.__HERO_TEST__ = {};</script>
+<script src="/assets/js/site.js"></script>
+<script>
+window.addEventListener("load", function () {
+  function run() {
+    var lines = [];
+    var good = true;
+    function check(label, ok, note) {
+      if (!ok) good = false;
+      lines.push((ok ? "  ok   " : "  FAIL ") + label + (note ? "  " + note : ""));
+    }
+
+    var hook = window.__HERO_TEST__;
+    var ring = hook.ring;
+    if (!ring) {
+      document.getElementById("report").textContent = "FAIL: no ring was mounted";
+      return;
+    }
+    var C = hook.consts;
+    var canvas = document.querySelector("[data-coupled-clocks]");
+
+    function settle(seconds) {
+      var steps = Math.round(seconds / C.DT);
+      for (var i = 0; i < steps; i++) ring.step();
+      return ring.state();
+    }
+
+    // ---- the model itself
+    lines.push("the model:");
+    check("the delay is a quarter of a period",
+          Math.abs(C.TAU / C.PERIOD - 0.25) < 1e-9, C.TAU + " s");
+    check("every oscillator is coupled to the other group only",
+          ring.partners.every(function (list, k) {
+            return list.length === C.N / 2
+              && list.every(function (j) { return hook.group(j) !== hook.group(k); });
+          }));
+    check("it is locked after the warm-up", ring.state() !== "settling",
+          ring.state());
+
+    // ---- a drag scatters it, and it comes back
+    lines.push("the drag:");
+    var box = canvas.getBoundingClientRect();
+    var g = ring.geometry(canvas.clientWidth, canvas.clientHeight);
+    var before = ring.state();
+    ring.kick(g.cx - g.radius, g.cy, 90, 40, g);
+    check("a drag pushed it out of its state", ring.state() === "settling",
+          before + " -> " + ring.state());
+    var after = settle(45);
+    check("  and it locked again", after !== "settling", after);
+    check("  the hands are tight again", ring.tight > 0.99,
+          ring.tight.toFixed(4));
+
+    // ---- a synthetic pointer reaches the model at all
+    lines.push("the pointer:");
+    function fire(type, x, y) {
+      canvas.dispatchEvent(new PointerEvent(type, {
+        clientX: box.left + x, clientY: box.top + y,
+        pointerId: 1, bubbles: true, cancelable: true, isPrimary: true
+      }));
+    }
+    settle(30);
+    var tightBefore = ring.tight;
+    fire("pointerdown", g.cx - g.radius, g.cy);
+    fire("pointermove", g.cx - g.radius + 70, g.cy + 30);
+    fire("pointermove", g.cx - g.radius + 140, g.cy + 55);
+    fire("pointerup", g.cx - g.radius + 140, g.cy + 55);
+    check("a synthetic swipe moved the model", ring.tight < tightBefore - 0.01,
+          tightBefore.toFixed(3) + " -> " + ring.tight.toFixed(3));
+    check("  and it recovers from that too", settle(45) !== "settling",
+          ring.state());
+
+    // ---- both states are actually reachable
+    //
+    // This is the claim in the caption. Kick it from many directions and
+    // count where it ends up. If one of the two never appears, the delay or
+    // the coupling has drifted out of the window where both are stable.
+    lines.push("both states:");
+    var seen = { "in phase": 0, "anti-phase": 0, "settling": 0 };
+    for (var t = 0; t < 40; t++) {
+      // a reproducible pseudo-random shove, different each round
+      var seed = (t * 2654435761) % 4294967296;
+      function rand() {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        return seed / 2147483648;
+      }
+      for (var k = 0; k < C.N; k++) {
+        ring.phase[k] = rand() * 2 * Math.PI;
+        for (var h = 0; h < ring.steps; h++) ring.history[k][h] = ring.phase[k];
+      }
+      ring.measure();
+      var landed = settle(60);
+      seen[landed] = (seen[landed] || 0) + 1;
+    }
+    lines.push("    " + JSON.stringify(seen));
+    check("in phase is reachable", seen["in phase"] > 0, seen["in phase"] + "/40");
+    check("anti-phase is reachable", seen["anti-phase"] > 0,
+          seen["anti-phase"] + "/40");
+    check("  neither state swallows everything",
+          seen["in phase"] >= 4 && seen["anti-phase"] >= 4);
+    check("  and nearly every start settles somewhere",
+          (seen["settling"] || 0) <= 4, (seen["settling"] || 0) + " left unsettled");
+
+    lines.unshift(good ? "=== BROWSER OK ===" : "=== BROWSER PROBLEMS ===");
+    document.getElementById("report").textContent = lines.join("\n");
+    document.title = good ? "BROWSER OK" : "BROWSER PROBLEMS";
+  }
+  try {
+    run();
+  } catch (err) {
+    document.getElementById("report").textContent =
+      "=== BROWSER PROBLEMS ===\nthrew: " + (err && err.stack || err);
+    document.title = "BROWSER PROBLEMS";
+  }
+});
+</script>

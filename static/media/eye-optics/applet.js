@@ -54,11 +54,19 @@
      that wide. The tallest thing in it is the sun at SUN_Y plus its glyph. */
   var VSPAN = 34;
 
-  /* The retina is drawn as a lining just inside the back wall of the globe,
-     over the posterior 130 degrees. Earlier it was a chord floating in the
-     middle of the eye, which read as a separate object rather than as the
-     wall light lands on, and people asked what the brown curve was. */
-  var RETINA_R = 0.96;                    // share of the globe radius
+  /* The retina is the back wall of the globe, drawn over the posterior 130
+     degrees. The globe is a circle of radius L/2 centred at CORNEA_X + L/2,
+     so its front pole is the cornea and its back pole is the retina: the
+     share below must therefore be exactly 1.
+     Two ways of getting this wrong have already been in the file. A chord
+     floating in the middle of the eye read as a separate object and people
+     asked what the brown curve was. Insetting it to 0.96 to keep a hair's
+     gap from the globe outline looked better and put the drawn retina half a
+     millimetre in front of the one the model computes with, so a perfectly
+     corrected eye showed its focus sitting just behind the line. The gap is
+     not worth it: this is an applet about where the light lands relative to
+     the retina, so the drawn retina has to be the retina. */
+  var RETINA_R = 1;                       // share of the globe radius
   var RETINA_ARC = 65 * Math.PI / 180;    // half the arc it covers
   var RETINA_GRAB = 45 * Math.PI / 180;   // where its drag handle sits, below
   var RETINA_LABEL = 52 * Math.PI / 180;  // and where its name sits, above

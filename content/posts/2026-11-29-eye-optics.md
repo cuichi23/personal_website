@@ -185,6 +185,16 @@ numbers claim and the spread the drawn rays actually land in is below
 $10^{-9}$ mm. If those two ever drift apart, the picture is lying about the
 number printed beside it.
 
+The harness also holds the drawing to the arithmetic in one more place,
+after a reader spotted that a perfectly corrected eye showed its focus
+sitting just *behind* the retina. It did: the retina arc had been inset
+slightly from the globe wall to keep a cosmetic gap, which put the drawn
+retina half a millimetre in front of the plane the model computes with. The
+proof now checks, at four axial lengths, that the arc meets `CORNEA_X + L`,
+and that a corrected eye's focus dot lands on it. **A drawing that is a
+little bit decorative about the one thing the applet is about is not a
+drawing, it is a wrong answer.**
+
 `tools/eye_dom_proof.html` checks the half that needs a browser. Most of it
 is routine, except for one thing that is not: the astigmatic smear has to
 be turned to the axis, `feGaussianBlur` only blurs along x and y, and the

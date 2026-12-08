@@ -141,6 +141,50 @@ document.addEventListener("DOMContentLoaded", function () {
             letters.length ? letters[0].getAttribute("transform") : "none");
     }
 
+    // ---- the drawn retina IS the retina the model computes with
+    //
+    // The whole applet is about where the light lands relative to the retina,
+    // so the arc on the screen and the plane in the arithmetic have to be the
+    // same plane. Insetting the arc to keep a gap from the globe outline once
+    // put it half a millimetre in front, and a perfectly corrected eye then
+    // showed its focus sitting just behind the line.
+    lines.push("the retina:");
+    eye.s.mode = "advice";
+    eye.s.relax = false;
+    eye.s.defect = "myopia";
+    eye.presetFor("myopia");
+    eye.s.kind = "glasses";
+    eye.show();
+    function retinaApexPx() {
+      var d = eye.stage.querySelector(".eopt__retina").getAttribute("d");
+      var m = /A\s*(-?[\d.]+)/.exec(d);
+      // the arc sits on a circle centred on the globe centre; its axial point
+      // is that centre plus the radius
+      return eye.X(C.CORNEA_X + eye.s.L / 2) + Number(m[1]);
+    }
+    [22.0, 24.0, 25.5, 27.5].forEach(function (L) {
+      eye.s.L = L;
+      eye.refresh();
+      check("  at L = " + L + " mm the arc meets the retina plane",
+            Math.abs(retinaApexPx() - eye.X(C.CORNEA_X + L)) < 0.6,
+            "arc " + retinaApexPx().toFixed(1) + " vs plane "
+              + eye.X(C.CORNEA_X + L).toFixed(1) + " px");
+    });
+
+    // and when the model says it is sharp, the focus must land on that line
+    eye.s.L = 25.5;
+    eye.refresh();
+    eye.s.power = hook.quarter(eye.d.needSpec);
+    eye.refresh();
+    check("  a corrected eye reports no residual error",
+          Math.abs(eye.d.a.resid) < 0.13, eye.d.a.resid.toFixed(3) + " D");
+    check("  and its focus dot sits on the retina arc",
+          Math.abs(Number(eye.stage.querySelector(".eopt__focus")
+                     .getAttribute("cx")) - retinaApexPx()) < 1.2,
+          "focus " + Number(eye.stage.querySelector(".eopt__focus")
+            .getAttribute("cx")).toFixed(1)
+            + " vs arc " + retinaApexPx().toFixed(1) + " px");
+
     // ---- the handles on the schematic
     //
     // Every number the sliders set must also be reachable by dragging the

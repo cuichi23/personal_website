@@ -17,10 +17,11 @@
   <figure class="hero__figure">
     <div class="clocks">
       <canvas class="clocks__canvas" data-coupled-clocks width="900" height="420"
-              role="img" aria-label="Twelve coupled clock signals drifting into a common rhythm"></canvas>
+              role="img" aria-label="Twelve mutually delay-coupled oscillators.
+              Drag across them to push them apart and watch them lock again."></canvas>
       <div class="clocks__readout" aria-hidden="true">
-        <span class="clocks__label">{{ site.hero.figure_note }}</span>
-        <span class="clocks__value"><span data-clocks-order>0.00</span><span class="clocks__unit">R</span></span>
+        <span class="clocks__label" data-clocks-state>settling</span>
+        <span class="clocks__value"><span data-clocks-order>0</span><span class="clocks__unit">&#176; apart</span></span>
       </div>
     </div>
     <figcaption>{{ site.hero.figure_caption }}</figcaption>
