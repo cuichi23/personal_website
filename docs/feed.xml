@@ -63,18 +63,18 @@
     <description>What a room full of people clapping and a network of clocks have in common, and where the analogy stops.</description>
   </item>
   <item>
-    <title>On the differences between universal emergent time (UEC) and universal coordinated time (UTC)</title>
-    <link>https://lucaswetzel.de/projects/on-the-differences-between-uec-and-utc/</link>
-    <guid isPermaLink="true">https://lucaswetzel.de/projects/on-the-differences-between-uec-and-utc/</guid>
+    <title>On the differences between universal emergent time (UET) and coordinated universal time (UTC)</title>
+    <link>https://lucaswetzel.de/projects/on-the-differences-between-uet-and-utc/</link>
+    <guid isPermaLink="true">https://lucaswetzel.de/projects/on-the-differences-between-uet-and-utc/</guid>
     <pubDate>Tue, 18 Dec 2018 12:00:00 +0000</pubDate>
     <description>Today's time standards feed a reference forward. What would a standard look like if the reference emerged from the network instead?</description>
   </item>
   <item>
-    <title>Howto run independent voltage noise sources (IID and GWN) in LTSpice using Bv-sources</title>
+    <title>Howto run independent voltage noise sources (IID and GWN) in LTspice using Bv-sources</title>
     <link>https://lucaswetzel.de/projects/howto-run-independent-voltage-noise-sources-in-ltspice/</link>
     <guid isPermaLink="true">https://lucaswetzel.de/projects/howto-run-independent-voltage-noise-sources-in-ltspice/</guid>
     <pubDate>Fri, 14 Dec 2018 12:00:00 +0000</pubDate>
-    <description>LTSpice has no built-in noise source for transient runs. Bv-sources with white() get you independent, band-limited Gaussian noise.</description>
+    <description>LTspice has no built-in noise source for transient runs. Bv-sources with white() get you independent, band-limited Gaussian noise.</description>
   </item>
   <item>
     <title>Spice simulation of self-organized synchronization with LTC6900 oscillators</title>

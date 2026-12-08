@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>On the differences between universal emergent time (UEC) and universal coordinated time (UTC) · Lucas Wetzel</title>
+<title>On the differences between universal emergent time (UET) and coordinated universal time (UTC) · Lucas Wetzel</title>
 <meta name="description" content="Today's time standards feed a reference forward. What would a standard look like if the reference emerged from the network instead?">
 <meta name="author" content="Lucas Wetzel">
-<link rel="canonical" href="https://lucaswetzel.de/projects/on-the-differences-between-uec-and-utc/">
+<link rel="canonical" href="https://lucaswetzel.de/projects/on-the-differences-between-uet-and-utc/">
 <meta property="og:site_name" content="Lucas Wetzel">
 <meta property="og:type" content="website">
-<meta property="og:title" content="On the differences between universal emergent time (UEC) and universal coordinated time (UTC) · Lucas Wetzel">
+<meta property="og:title" content="On the differences between universal emergent time (UET) and coordinated universal time (UTC) · Lucas Wetzel">
 <meta property="og:description" content="Today's time standards feed a reference forward. What would a standard look like if the reference emerged from the network instead?">
-<meta property="og:url" content="https://lucaswetzel.de/projects/on-the-differences-between-uec-and-utc/">
+<meta property="og:url" content="https://lucaswetzel.de/projects/on-the-differences-between-uet-and-utc/">
 <link rel="alternate" type="application/rss+xml" title="Lucas Wetzel" href="/feed.xml">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
@@ -31,8 +31,8 @@
     if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="/assets/css/fonts.css?v=dd464aee">
-<link rel="stylesheet" href="/assets/css/site.css?v=dd464aee">
+<link rel="stylesheet" href="/assets/css/fonts.css?v=ad2598d8">
+<link rel="stylesheet" href="/assets/css/site.css?v=ad2598d8">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -61,7 +61,7 @@
 <article class="post">
   <header class="post__header">
     <p class="eyebrow"><a href="/projects/">Current projects</a></p>
-    <h1 class="post__title">On the differences between universal emergent time (UEC) and universal coordinated time (UTC)</h1>
+    <h1 class="post__title">On the differences between universal emergent time (UET) and coordinated universal time (UTC)</h1>
 <p class="post__standfirst">Today's time standards feed a reference forward. What would a standard look like if the reference emerged from the network instead?</p>    <dl class="post__meta">
       <div class="post__meta-pair">
         <dt>Published</dt>
@@ -70,7 +70,7 @@
       <div class="post__meta-pair">
         <dt>Topics</dt>
         <dd class="taglist">
-<a class="topic-tag" href="/tags/synchronization/">synchronization</a><a class="topic-tag" href="/tags/time-reference/">time-reference</a><a class="topic-tag" href="/tags/time-distribution/">time-distribution</a><a class="topic-tag" href="/tags/uec/">UEC</a><a class="topic-tag" href="/tags/utc/">UTC</a><a class="topic-tag" href="/tags/tai/">TAI</a>        </dd>
+<a class="topic-tag" href="/tags/synchronization/">synchronization</a><a class="topic-tag" href="/tags/time-reference/">time-reference</a><a class="topic-tag" href="/tags/time-distribution/">time-distribution</a><a class="topic-tag" href="/tags/uet/">UET</a><a class="topic-tag" href="/tags/utc/">UTC</a><a class="topic-tag" href="/tags/tai/">TAI</a>        </dd>
       </div>
     </dl>
   </header>
@@ -79,8 +79,8 @@
 <p>This is supposed to be more a basis for discussion and thought than a source of <em>factual</em> information.</p>
 <h2 id="state-of-the-art-time-standards-based-on-reference-periodic-processes">State-of-the-art time-standards based on reference periodic processes</h2>
 <p>A time standard is a specification on how to measure time which historically were often bound to Earth’s rotational period. Time standards provide either a way to specify how fast time passes, and/or provides fixed points in time.</p>
-<p>The current <a href="https://en.wikipedia.org/wiki/Time_standard">time-standards</a> important for most of our everyday life are the coordinated universal time (UTC) and the international atomic time (TAI). For those who wonder about the order of letters in the abbreviations have their origin in french, i.e., <a href="https://en.wikipedia.org/wiki/International_Atomic_Time"><em>temps atomique international</em></a> and <em>temps <a href="https://en.wikipedia.org/wiki/Coordinated_Universal_Time">universel coordonné</a>.</em> While UTC is organized to stay close to mean solar time, it is related to the TAI time standard which is tied to the definition of the SI second.</p>
-<p>So far most of the existing time-standards are related to a reference, such as the periodicity of the Earths rotation or frequencies related to physical processes. Subsequently other clocks can be synchronized to the time defined by these standards in a hierarchical way. This of course relies on the transmission of signals for the correction of time within the network of spatially distributed clocks. At large distances and/or high frequencies this become a challenging part, even if the signal transmission times can in general be measured and compensated for. The quality of synchronization then depends on the accuracy with which the signalling times can be measured.</p>
+<p>The current <a href="https://en.wikipedia.org/wiki/Time_standard">time-standards</a> important for most of our everyday life are the coordinated universal time (UTC) and the international atomic time (TAI). For those who wonder about the order of the letters: TAI follows the French <a href="https://en.wikipedia.org/wiki/International_Atomic_Time"><em>temps atomique international</em></a>. <a href="https://en.wikipedia.org/wiki/Coordinated_Universal_Time">UTC</a> follows neither language. It was picked as a compromise between the English <em>coordinated universal time</em> and the French <em>temps universel coordonné</em>. While UTC is organized to stay close to mean solar time, it is related to the TAI time standard which is tied to the definition of the SI second.</p>
+<p>So far most of the existing time-standards are related to a reference, such as the periodicity of the Earth’s rotation or frequencies related to physical processes. Subsequently other clocks can be synchronized to the time defined by these standards in a hierarchical way. This of course relies on the transmission of signals for the correction of time within the network of spatially distributed clocks. At large distances and/or high frequencies this becomes a challenging part, even if the signal transmission times can in general be measured and compensated for. The quality of synchronization then depends on the accuracy with which the signalling times can be measured.</p>
 <p>In summary that means, that synchronization via hierarchical solutions relies on very frequency stable reference clocks that feed-forward their signal to individual distributed clocks in order to correct the time-deviations arising due to the inevitable (there are no identical clocks) drift.</p>
 <p>I would like to note there, that the TAI is not a hierarchically synchronized systems but instead a plesiosynchronous system. There is no coupling between these clocks. However, their difference towards their weighted average is used to correct the time-stamps that they provide to third parties. The plesiosynchronous approach is usually chosen for networks that consist of very frequency stable clocks/oscillators.</p>
 <h2 id="a-time-standard-based-on-a-spatially-distributed-clock-arising-over-a-network-of-mutually-delay-coupled-clocks">A time-standard based on a spatially distributed clock arising over a network of mutually delay-coupled clocks</h2></div>
@@ -89,7 +89,7 @@
     <nav class="pager" aria-label="More posts">
       <a class="pager__link pager__link--prev" href="/projects/howto-run-independent-voltage-noise-sources-in-ltspice/">
         <span class="pager__label">Older</span>
-        <span class="pager__title">Howto run independent voltage noise sources (IID and GWN) in LTSpice using Bv-sources</span>
+        <span class="pager__title">Howto run independent voltage noise sources (IID and GWN) in LTspice using Bv-sources</span>
       </a>
       <a class="pager__link pager__link--next" href="/projects/synchronization-of-rhythm-in-human-and-human-machine-interactions/">
         <span class="pager__label">Newer</span>
@@ -135,6 +135,6 @@
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
-<script defer src="/assets/js/site.js?v=dd464aee"></script>
+<script defer src="/assets/js/site.js?v=ad2598d8"></script>
 </body>
 </html>

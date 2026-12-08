@@ -7,13 +7,13 @@ tags:
   - "synchronization"
   - "phase-locked loops"
   - "PLL"
-  - "LTSpice"
+  - "LTspice"
   - "Spice"
   - "electronic clocks"
 ---
 
-We use [LTspice](http://www.analog.com/en/design-center/design-tools-and-calculators/ltspice-simulator.html), an open source analog circuit simulator to simulate systems of coupled DPLL on the level of the voltage and current time-series.  
-Using this industry-standard approach to test the circuit architectures down to the transistor level before setting up the prototype systems for experimentation allows to identify potential problems such as parasitic resistances and capacitances. We also use it to gain a better intuition on the dynamics within the circuitry as components become heterogeneous and are subject to noise.
+We use [LTspice](https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html), a free analog circuit simulator to simulate systems of coupled DPLL on the level of the voltage and current time-series.  
+Using this industry-standard approach to test the circuit architectures down to the transistor level before setting up the prototype systems for experimentation allows us to identify potential problems such as parasitic resistances and capacitances. We also use it to gain a better intuition on the dynamics within the circuitry as components become heterogeneous and are subject to noise.
 
 Here we present our current ongoing work on a system of mutually delay-coupled digital phase-locked loops (DPLLs), each consisting of a phase detector (here XOR), a loop filter (first order RC-filter low pass) and a voltage-controlled oscillator (VCO), specifically the [LTC6900](http://www.analog.com/en/products/clock-and-timing/silicon-oscillators/ltc6900.html#product-overview) model from [Analog Devices](http://www.analog.com).
 

@@ -97,11 +97,27 @@
        anti-phase  the two groups point opposite ways, so the hands alternate
 
      Both branches run at their own frequency, Omega = omega -/+ K sin(Omega tau),
-     and that is exactly why both can be stable at one delay. The window was
-     found by simulation, not by eye: at tau = T/4 and K = 2 pi * 0.25 a random
-     scatter lands in each of the two about equally often. Changing either
-     constant without re-checking will quietly collapse the system onto one
-     state, which is the whole point lost.
+     and that is exactly why both can be stable at one delay. The anti-phase
+     branch is the faster of the two, by about a factor of three here, so the
+     ring visibly speeds up when it falls into it.
+
+     The window was found by simulation, not by eye: at tau = T/4 and
+     K = 2 pi * 0.70 a random scatter lands in each of the two about equally
+     often (46 against 50 out of 96 starts), and both survive a perturbation.
+     Changing either constant without re-checking will quietly collapse the
+     system onto one state, which is the whole point lost.
+
+     SPEED is set by the hands, not by the model. Nothing on screen may turn
+     faster than once a second, and the anti-phase branch is what sets the
+     bound: 1.49 model turns per model second times 0.5 is 0.75 turns a second.
+     The in-phase branch then shows 0.25. Raising SPEED above about 0.67 would
+     push the anti-phase state past one turn a second.
+
+     The coupling and the display rate pull against each other. Weaker coupling
+     brings the two branch frequencies closer together, which looks calmer, but
+     the relock then takes tens of seconds at this display rate. K = 2 pi * 0.70
+     relocks in about five seconds of wall-clock time, measured, which is what a
+     visitor will actually wait.
 
      Drag or swipe across the ring to push the hands apart and watch it relock.
      The kick is applied to the phases only. The delayed history keeps what it
@@ -111,9 +127,9 @@
   var DT = 0.004;              // integration step, model seconds
   var PERIOD = 1;              // free-running period, model seconds
   var TAU = 0.25 * PERIOD;     // transmission delay on every link
-  var K = 2 * Math.PI * 0.25;  // coupling strength, rad/s
+  var K = 2 * Math.PI * 0.70;  // coupling strength, rad/s
   var SPREAD = 0.01;           // relative spread of intrinsic frequencies
-  var SPEED = 2.6;             // model seconds per wall-clock second
+  var SPEED = 0.5;             // model seconds per wall-clock second
   var LOCKED = 0.08;           // rad, how tight a group must be to count as locked
   var KICK_REACH = 0.42;       // share of the canvas width the pointer reaches
   var KICK_GAIN = 9;           // radians of phase per canvas width dragged

@@ -2,7 +2,7 @@
 title: Contact
 slug: contact
 nav_order: 30
-summary: How to reach Lucas Wetzel at the Max Planck Institute for the Physics of Complex Systems in Dresden.
+summary: How to reach Lucas Wetzel, Chief Scientific Officer at anabrid GmbH.
 ---
 
 ![](/media/site/portrait.jpg)

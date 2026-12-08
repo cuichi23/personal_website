@@ -31,8 +31,8 @@
     if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="/assets/css/fonts.css?v=dd464aee">
-<link rel="stylesheet" href="/assets/css/site.css?v=dd464aee">
+<link rel="stylesheet" href="/assets/css/fonts.css?v=ad2598d8">
+<link rel="stylesheet" href="/assets/css/site.css?v=ad2598d8">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -70,12 +70,12 @@
       <div class="post__meta-pair">
         <dt>Topics</dt>
         <dd class="taglist">
-<a class="topic-tag" href="/tags/synchronization/">synchronization</a><a class="topic-tag" href="/tags/phase-locked-loops/">phase-locked loops</a><a class="topic-tag" href="/tags/pll/">PLL</a><a class="topic-tag" href="/tags/ltspice/">LTSpice</a><a class="topic-tag" href="/tags/spice/">Spice</a><a class="topic-tag" href="/tags/electronic-clocks/">electronic clocks</a><a class="topic-tag" href="/tags/networks/">networks</a><a class="topic-tag" href="/tags/noise/">noise</a>        </dd>
+<a class="topic-tag" href="/tags/synchronization/">synchronization</a><a class="topic-tag" href="/tags/phase-locked-loops/">phase-locked loops</a><a class="topic-tag" href="/tags/pll/">PLL</a><a class="topic-tag" href="/tags/ltspice/">LTspice</a><a class="topic-tag" href="/tags/spice/">Spice</a><a class="topic-tag" href="/tags/electronic-clocks/">electronic clocks</a><a class="topic-tag" href="/tags/networks/">networks</a><a class="topic-tag" href="/tags/noise/">noise</a>        </dd>
       </div>
     </dl>
   </header>
 
-  <div class="prose"><p>We use <a href="http://www.analog.com/en/design-center/design-tools-and-calculators/ltspice-simulator.html">LTSpice</a>, an open source analog circuit simulator to simulate systems of coupled DPLL on the level of the voltage and current time-series. Using this industry-standard approach to test the circuit architectures down to the transistor level before setting up the prototype systems for experimentation allows to identify potential problems such as parasitic resistances and capacitances. We also use it to gain a better intuition on the dynamics within the circuitry as components become heterogeneous and are subject to noise.</p>
+  <div class="prose"><p>We use <a href="https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html">LTspice</a>, a free analog circuit simulator to simulate systems of coupled DPLL on the level of the voltage and current time-series. Using this industry-standard approach to test the circuit architectures down to the transistor level before setting up the prototype systems for experimentation allows us to identify potential problems such as parasitic resistances and capacitances. We also use it to gain a better intuition on the dynamics within the circuitry as components become heterogeneous and are subject to noise.</p>
 <p>Here we present our current ongoing work on a system of two mutually delay-coupled digital phase-locked loops (DPLLs), each consisting of a phase detector (XOR or flip-flop), a loop filter (first order low pass filter) and an voltage-controlled oscillator (VCO). The VCO is a ring oscillator which is set up from a closed chain of inverter elements, designed by <a href="http://cmosedu.com/jbaker/jbaker.htm">Jacob Baker</a> and available from <a href="http://www.youspice.com/spiceprojects/spice-simulation-projects/general-electronics-spice-simulation-projects/digital-basic-components-spice-simulation-projects/voltage-controlled-oscillator-vco-for-digital-applications/#tab-description">YOUSPICE</a>.</p>
 <figure class="figure"><img src="/media/spice-simulations-of-dpll-systems/two-coupled-dplls.png?v=7f94d522" alt="Fig.1: Two digital phase-locked loops with first order loop filter, delayed feedback and transmission lines for mutual coupling. The DPLLs are separated into two part, the VCO and delay-lines (left), and the phase-detector and loop filter components (right). No reference clock involved." loading="lazy"><figcaption>Fig.1: Two digital phase-locked loops with first order loop filter, delayed feedback and transmission lines for mutual coupling. The DPLLs are separated into two part, the VCO and delay-lines (left), and the phase-detector and loop filter components (right). No reference clock involved.</figcaption></figure>
 <p>Before going into the details of this circuit, we show the response curve of the VCO plotted against the input voltage at <strong><em>Vinvco.</em></strong> The VCO is supplied by a 2V power source and we changed the parasitic capacitor in the inverter subcircuits of the VCO to <span class="math math--inline" data-tex="C\_p=300">$C\_p=300$</span>fF.</p>
@@ -132,6 +132,6 @@
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
-<script defer src="/assets/js/site.js?v=dd464aee"></script>
+<script defer src="/assets/js/site.js?v=ad2598d8"></script>
 </body>
 </html>

@@ -31,8 +31,8 @@
     if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="/assets/css/fonts.css?v=dd464aee">
-<link rel="stylesheet" href="/assets/css/site.css?v=dd464aee">
+<link rel="stylesheet" href="/assets/css/fonts.css?v=ad2598d8">
+<link rel="stylesheet" href="/assets/css/site.css?v=ad2598d8">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -70,13 +70,13 @@
       <div class="post__meta-pair">
         <dt>Topics</dt>
         <dd class="taglist">
-<a class="topic-tag" href="/tags/synchronization/">synchronization</a><a class="topic-tag" href="/tags/phase-locked-loops/">phase-locked loops</a><a class="topic-tag" href="/tags/pll/">PLL</a><a class="topic-tag" href="/tags/ltspice/">LTSpice</a><a class="topic-tag" href="/tags/spice/">Spice</a><a class="topic-tag" href="/tags/electronic-clocks/">electronic clocks</a>        </dd>
+<a class="topic-tag" href="/tags/synchronization/">synchronization</a><a class="topic-tag" href="/tags/phase-locked-loops/">phase-locked loops</a><a class="topic-tag" href="/tags/pll/">PLL</a><a class="topic-tag" href="/tags/ltspice/">LTspice</a><a class="topic-tag" href="/tags/spice/">Spice</a><a class="topic-tag" href="/tags/electronic-clocks/">electronic clocks</a>        </dd>
       </div>
     </dl>
   </header>
 
-  <div class="prose"><p>We use <a href="http://www.analog.com/en/design-center/design-tools-and-calculators/ltspice-simulator.html">LTspice</a>, an open source analog circuit simulator to simulate systems of coupled DPLL on the level of the voltage and current time-series.<br />
-Using this industry-standard approach to test the circuit architectures down to the transistor level before setting up the prototype systems for experimentation allows to identify potential problems such as parasitic resistances and capacitances. We also use it to gain a better intuition on the dynamics within the circuitry as components become heterogeneous and are subject to noise.</p>
+  <div class="prose"><p>We use <a href="https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html">LTspice</a>, a free analog circuit simulator to simulate systems of coupled DPLL on the level of the voltage and current time-series.<br />
+Using this industry-standard approach to test the circuit architectures down to the transistor level before setting up the prototype systems for experimentation allows us to identify potential problems such as parasitic resistances and capacitances. We also use it to gain a better intuition on the dynamics within the circuitry as components become heterogeneous and are subject to noise.</p>
 <p>Here we present our current ongoing work on a system of mutually delay-coupled digital phase-locked loops (DPLLs), each consisting of a phase detector (here XOR), a loop filter (first order RC-filter low pass) and a voltage-controlled oscillator (VCO), specifically the <a href="http://www.analog.com/en/products/clock-and-timing/silicon-oscillators/ltc6900.html#product-overview">LTC6900</a> model from <a href="http://www.analog.com">Analog Devices</a>.</p>
 <p>We couple these DPLLs with each other and without a time reference and consider signal transmission, feedback and processing delays in the network and the nodes. The concept behind this setup is a publications in <a href="http://journals.plos.org/plosone/">PLOS ONE</a> and the <a href="http://iopscience.iop.org/">New Journal of Physics</a>, titled <a href="http://journals.plos.org/plosone/article?id=10.1371/journal.pone.0171590"><em>Self-organized synchronization of digital phase-locked loops with delayed coupling in</em> <em>theory and experiment</em></a>and <a href="http://iopscience.iop.org/article/10.1088/1367-2630/16/11/113009"><em>Synchronization in networks of mutually delay-coupled phase-locked loops</em></a>. In these publications the frequencies and phase configurations of self-organized synchronized states and their stability are analyzed for networks of analog and digital phase-locked loops using a <a href="http://www.scholarpedia.org/article/Phase_model">phase model</a>. In such networks different types of synchronized states exist, for which the frequencies of all PLLs can adjust to a common global frequency in a non-linear dependence on the time-delays and the coupling strengths, while different phase configurations are possible. These states with the different phase configurations are called splay or m-twist synchronized states. Whether such states are stable strongly depends on the transmission-delay between the oscillators, the coupling strength and the internal process of the oscillator nodes, such as signal filtering and feedback delay-times.</p>
 <figure class="figure"><img src="/media/spice-simulation-of-self-organized-synchronization-with-ltc6900-oscillators/two-dpll-circuit.png?v=4b4edb38" alt="LTspice block level circuit diagram of two delay-coupled DPLLs" loading="lazy"><figcaption>LTspice block level circuit diagram of two delay-coupled DPLLs</figcaption></figure>
@@ -96,7 +96,7 @@ Using this industry-standard approach to test the circuit architectures down to 
       </a>
       <a class="pager__link pager__link--next" href="/projects/howto-run-independent-voltage-noise-sources-in-ltspice/">
         <span class="pager__label">Newer</span>
-        <span class="pager__title">Howto run independent voltage noise sources (IID and GWN) in LTSpice using Bv-sources</span>
+        <span class="pager__title">Howto run independent voltage noise sources (IID and GWN) in LTspice using Bv-sources</span>
       </a>
     </nav>
   </footer>
@@ -138,6 +138,6 @@ Using this industry-standard approach to test the circuit architectures down to 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
-<script defer src="/assets/js/site.js?v=dd464aee"></script>
+<script defer src="/assets/js/site.js?v=ad2598d8"></script>
 </body>
 </html>

@@ -1,17 +1,17 @@
 ---
-title: Howto run independent voltage noise sources (IID and GWN) in LTSpice using Bv-sources
+title: Howto run independent voltage noise sources (IID and GWN) in LTspice using Bv-sources
 slug: howto-run-independent-voltage-noise-sources-in-ltspice
 date: 2018-12-14
-summary: LTSpice has no built-in noise source for transient runs. Bv-sources with white() get you independent, band-limited Gaussian noise.
+summary: LTspice has no built-in noise source for transient runs. Bv-sources with white() get you independent, band-limited Gaussian noise.
 tags:
-  - "LTSpice"
+  - "LTspice"
   - "noise"
   - "noisy voltage sources"
   - "GWN"
   - "iid"
 ---
 
-In order to have two independent noise sources with a different random seed the rand(), or random(), or white() [LTSpice](https://www.analog.com/en/design-center/design-tools-and-calculators/ltspice-simulator.html?gclid=EAIaIQobChMIyZHP38mm3wIVReJ3Ch1ggwL8EAAYASAAEgK3uPD_BwE)-functions have to be called with a different argument, e.g.:
+In order to have two independent noise sources with a different random seed the rand(), or random(), or white() [LTspice](https://www.analog.com/en/design-center/design-tools-and-calculators/ltspice-simulator.html?gclid=EAIaIQobChMIyZHP38mm3wIVReJ3Ch1ggwL8EAAYASAAEgK3uPD_BwE)-functions have to be called with a different argument, e.g.:
 
 B1: $V=0.01*\text{white}( f_{\text{sample}}*\text{time} )$
 
@@ -23,6 +23,6 @@ Generate Gaussian white noise ([GWN](https://en.wikipedia.org/wiki/White_noise))
 
 $n_{gwn}= \mu + (\sigma  \sqrt{(-2\,log( \text{rand}(f_{\text{sample}}\,\text{time}) ))\cos(2 \pi \, \text{rand}(f_{\text{sample}}\,\text{time}+\text{seed\_offset}) ) )}$,
 
-with mean $\mu$ and standard deviation $\sigma$. Note, that the two iid pseudo random numbers generated using the LTSpice rand()-function have to have different seed.
+with mean $\mu$ and standard deviation $\sigma$. Note, that the two iid pseudo random numbers generated using the LTspice rand()-function have to have different seed.
 
-As soon as I find the time I will check how well that works in LTSpice and provide plots and statistics. Any feedback is very welcome.
+As soon as I find the time I will check how well that works in LTspice and provide plots and statistics. Any feedback is very welcome.

@@ -7,14 +7,14 @@ tags:
   - "synchronization"
   - "phase-locked loops"
   - "PLL"
-  - "LTSpice"
+  - "LTspice"
   - "Spice"
   - "electronic clocks"
   - "networks"
   - "noise"
 ---
 
-We use [LTSpice](http://www.analog.com/en/design-center/design-tools-and-calculators/ltspice-simulator.html), an open source analog circuit simulator to simulate systems of coupled DPLL on the level of the voltage and current time-series. Using this industry-standard approach to test the circuit architectures down to the transistor level before setting up the prototype systems for experimentation allows to identify potential problems such as parasitic resistances and capacitances. We also use it to gain a better intuition on the dynamics within the circuitry as components become heterogeneous and are subject to noise.
+We use [LTspice](https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html), a free analog circuit simulator to simulate systems of coupled DPLL on the level of the voltage and current time-series. Using this industry-standard approach to test the circuit architectures down to the transistor level before setting up the prototype systems for experimentation allows us to identify potential problems such as parasitic resistances and capacitances. We also use it to gain a better intuition on the dynamics within the circuitry as components become heterogeneous and are subject to noise.
 
 Here we present our current ongoing work on a system of two mutually delay-coupled digital phase-locked loops (DPLLs), each consisting of a phase detector (XOR or flip-flop), a loop filter (first order low pass filter) and an voltage-controlled oscillator (VCO). The VCO is a ring oscillator which is set up from a closed chain of inverter elements, designed by [Jacob Baker](http://cmosedu.com/jbaker/jbaker.htm) and available from [YOUSPICE](http://www.youspice.com/spiceprojects/spice-simulation-projects/general-electronics-spice-simulation-projects/digital-basic-components-spice-simulation-projects/voltage-controlled-oscillator-vco-for-digital-applications/#tab-description).
 

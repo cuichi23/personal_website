@@ -34,7 +34,9 @@ hero:
     Drag or swipe across them and watch the ring find its way back. The delay is a
     quarter of a period, and at that delay two states are stable: every hand
     pointing the same way, or the two interleaved groups pointing opposite ways.
-    Which one it settles into depends only on how you pushed it.
+    Which one it settles into depends only on how you pushed it. The two states
+    also run at different speeds, because the delayed feedback pulls the common
+    frequency down in one of them and up in the other.
   figure_note: No reference clock
 
 # The opening of /research/. First paragraph is the lede and is set larger.

@@ -4,13 +4,19 @@
 <!-- Copy into docs/ and open it over the preview server: the absolute
      /assets/... path only resolves from there, and build.py wipes docs/.
 
-     What this checks is the one claim the hero makes. The delay is a quarter
-     of a period, and at that delay two states are stable: in phase, and the
-     two interleaved groups half a period apart. If only one of them is ever
+     What this checks is the claims the hero makes. The delay is a quarter of a
+     period, and at that delay two states are stable: in phase, and the two
+     interleaved groups half a period apart. If only one of them is ever
      reached, the figure is telling the reader something that is not true.
 
-     It also checks the things a hero has to do: lock from a cold start,
-     scatter under a synthetic drag, and lock again afterwards. -->
+     It also checks the one requirement that is about the hands and not about
+     the model: nothing on screen may turn faster than once a second. That
+     bound is set by the anti-phase branch, which runs about three times faster
+     than the in-phase branch, so measuring only one state would miss it.
+
+     And it checks the things a hero has to do: lock from a cold start, scatter
+     under a synthetic drag, lock again afterwards, and do that quickly enough
+     that a visitor sees it happen. -->
 <style>
   body { font: 14px/1.6 ui-monospace, monospace; margin: 1rem; }
   pre { white-space: pre-wrap; }
@@ -49,6 +55,44 @@ window.addEventListener("load", function () {
       var steps = Math.round(seconds / C.DT);
       for (var i = 0; i < steps; i++) ring.step();
       return ring.state();
+    }
+
+    // Step until the ring has held one state for a model second, and report
+    // how long that took. The hold is what separates a locked state from a
+    // trajectory passing through one.
+    function lock(limit) {
+      var held = 0;
+      var model = 0;
+      var steps = Math.round(limit / C.DT);
+      for (var i = 0; i < steps; i++) {
+        ring.step();
+        model += C.DT;
+        if (ring.state() !== "settling") {
+          held += C.DT;
+          if (held > 1) return { state: ring.state(), model: model - 1 };
+        } else {
+          held = 0;
+        }
+      }
+      return { state: "settling", model: limit };
+    }
+
+    // How fast one hand turns on screen, in turns per second. The model phase
+    // is wrapped, so the step is unwrapped here before it is accumulated, and
+    // the model rate is then scaled by SPEED to get the rate a visitor sees.
+    function turnRate(seconds) {
+      var steps = Math.round(seconds / C.DT);
+      var last = ring.phase[0];
+      var total = 0;
+      for (var i = 0; i < steps; i++) {
+        ring.step();
+        var d = ring.phase[0] - last;
+        while (d > Math.PI) d -= 2 * Math.PI;
+        while (d < -Math.PI) d += 2 * Math.PI;
+        total += d;
+        last = ring.phase[0];
+      }
+      return Math.abs(total) / (2 * Math.PI) / seconds * C.SPEED;
     }
 
     // ---- the model itself
@@ -95,13 +139,18 @@ window.addEventListener("load", function () {
     check("  and it recovers from that too", settle(45) !== "settling",
           ring.state());
 
-    // ---- both states are actually reachable
+    // ---- both states are actually reachable, and neither runs too fast
     //
-    // This is the claim in the caption. Kick it from many directions and
-    // count where it ends up. If one of the two never appears, the delay or
-    // the coupling has drifted out of the window where both are stable.
+    // This is the claim in the caption. Kick it from many directions and count
+    // where it ends up. If one of the two never appears, the delay or the
+    // coupling has drifted out of the window where both are stable. Each
+    // landing is also timed, and its on-screen turn rate measured, because the
+    // two branches run at different speeds and only the faster one is near the
+    // one-turn-a-second bound.
     lines.push("both states:");
     var seen = { "in phase": 0, "anti-phase": 0, "settling": 0 };
+    var fastest = {};
+    var waits = [];
     for (var t = 0; t < 40; t++) {
       // a reproducible pseudo-random shove, different each round
       var seed = (t * 2654435761) % 4294967296;
@@ -114,9 +163,17 @@ window.addEventListener("load", function () {
         for (var h = 0; h < ring.steps; h++) ring.history[k][h] = ring.phase[k];
       }
       ring.measure();
-      var landed = settle(60);
-      seen[landed] = (seen[landed] || 0) + 1;
+      var landed = lock(60);
+      seen[landed.state] = (seen[landed.state] || 0) + 1;
+      if (landed.state !== "settling") {
+        waits.push(landed.model / C.SPEED);
+        var hz = turnRate(4);
+        fastest[landed.state] = Math.max(fastest[landed.state] || 0, hz);
+      }
     }
+    waits.sort(function (a, b) { return a - b; });
+    var median = waits[Math.floor(waits.length / 2)];
+    var slowest = waits[waits.length - 1];
     lines.push("    " + JSON.stringify(seen));
     check("in phase is reachable", seen["in phase"] > 0, seen["in phase"] + "/40");
     check("anti-phase is reachable", seen["anti-phase"] > 0,
@@ -125,6 +182,20 @@ window.addEventListener("load", function () {
           seen["in phase"] >= 4 && seen["anti-phase"] >= 4);
     check("  and nearly every start settles somewhere",
           (seen["settling"] || 0) <= 4, (seen["settling"] || 0) + " left unsettled");
+
+    lines.push("the hands on screen:");
+    Object.keys(fastest).forEach(function (state) {
+      check("  " + state + " turns slower than once a second",
+            fastest[state] < 1, fastest[state].toFixed(3) + " turns/s");
+    });
+    check("  both states were measured, not just one",
+          Object.keys(fastest).length === 2, Object.keys(fastest).join(", "));
+
+    lines.push("the wait:");
+    check("the relock is quick enough to watch", median < 8,
+          "median " + median.toFixed(1) + " s");
+    check("  and the slowest start is not a stall", slowest < 20,
+          "slowest " + slowest.toFixed(1) + " s");
 
     lines.unshift(good ? "=== BROWSER OK ===" : "=== BROWSER PROBLEMS ===");
     document.getElementById("report").textContent = lines.join("\n");

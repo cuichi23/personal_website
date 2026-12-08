@@ -282,10 +282,16 @@ RESEARCH_GROUPS = [
 
 
 def glob_md(directory: str) -> list[str]:
+    """Every Markdown page in a directory, in file-name order.
+
+    A name starting with an underscore is working material, not a page: notes,
+    an evidence dossier, a scratch outline. Such a file has no front matter and
+    is skipped rather than warned about.
+    """
     if not os.path.isdir(directory):
         return []
     return [os.path.join(directory, n) for n in sorted(os.listdir(directory))
-            if n.endswith(".md")]
+            if n.endswith(".md") and not n.startswith("_")]
 
 
 def tag_slug(tag: str) -> str:

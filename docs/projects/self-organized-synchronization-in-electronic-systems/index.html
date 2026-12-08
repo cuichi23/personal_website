@@ -31,8 +31,8 @@
     if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="/assets/css/fonts.css?v=dd464aee">
-<link rel="stylesheet" href="/assets/css/site.css?v=dd464aee">
+<link rel="stylesheet" href="/assets/css/fonts.css?v=ad2598d8">
+<link rel="stylesheet" href="/assets/css/site.css?v=ad2598d8">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -93,8 +93,8 @@
 <p>In order to measure the effects of transmission delay with clock elements running at just <span class="math math--inline" data-tex="1">$1$</span>kHz, delay-times should be of the order of milliseconds and at least <span class="math math--inline" data-tex="10-100\\mu">$10-100\\mu$</span>s. Instead of using hundreds of kilometers of copper wiring, we use a micro-controller that buffers the states and histories of the PLLs and then sends these signals at specified delays to the respective coupled nodes in the clock network.</p>
 <figure class="figure"><img src="/media/self-organized-synchronization-in-electronic-systems/experimental-setup.png?v=fd3caf5a" alt="Sketch of experimental setup of mutually delay-coupled DPLLs." loading="lazy"><figcaption>Sketch of experimental setup of mutually delay-coupled DPLLs.</figcaption></figure>
 <p>The experimental results confirm qualitatively and quantitatively the theoretical model predictions and can be found in the links to the published work at the beginning of this blog entry. In those publications we present results for networks of mutually delay-coupled DPLL networks that range from two to nine clock elements in different coupling topologies, such as ring, chain and <span class="math math--inline" data-tex="2d">$2d$</span> square lattice with nearest neighbor interactions with open and closed boundary conditions.</p>
-<h3 id="matlab-simulink-ltspice-and-vhdl-based-simulations">Matlab Simulink, LTSpice and VHDL based simulations</h3>
-<p>In addition we performed numerical simulations of the dynamics of such PLL networks in python, Matlab/Simulink and LTSpice and VHDL. The Matlab/Simulink simulations test the assumption of the ideal filtering of the high frequency components from the phase detection. The python code allows to simulate large networks of delay-coupled PLL networks in many different settings, heterogeneous parameters and with noise. The LTSpice simulations on the level of the circuitry, i.e., voltages and currents in such systems, help us to plan the next versions of experimental setups and applications.</p>
+<h3 id="matlab-simulink-ltspice-and-vhdl-based-simulations">Matlab Simulink, LTspice and VHDL based simulations</h3>
+<p>In addition we performed numerical simulations of the dynamics of such PLL networks in python, Matlab/Simulink and LTspice and VHDL. The Matlab/Simulink simulations test the assumption of the ideal filtering of the high frequency components from the phase detection. The python code allows us to simulate large networks of delay-coupled PLL networks in many different settings, heterogeneous parameters and with noise. The LTspice simulations on the level of the circuitry, i.e., voltages and currents in such systems, help us to plan the next versions of experimental setups and applications.</p>
 <h3 id="the-next-generation-experimental-setup-with-tunable-devices-and-running-at-1-10-mhz">The next generation experimental setup with tunable devices and running at 1-10 MHz</h3>
 <p>Currently we are working on the next generation of prototype PLL elements running in the MHz frequency regime. This setup will allow to tune many parameters of the individual clock components, such as the delay-times, the cut-off frequencies of the LFs, the coupling strengths and the feedback path inverter elements. It will provide the necessary means to quantify the effects of noise in such systems.</p>
 <h2 id="the-p-in-pvt-variations-networks-of-heterogeneous-phase-locked-loops">THE P in PVT variations -- Networks of Heterogeneous Phase-locked loops</h2>
@@ -154,6 +154,6 @@
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
-<script defer src="/assets/js/site.js?v=dd464aee"></script>
+<script defer src="/assets/js/site.js?v=ad2598d8"></script>
 </body>
 </html>

@@ -50,9 +50,9 @@ In order to measure the effects of transmission delay with clock elements runnin
 
 The experimental results confirm qualitatively and quantitatively the theoretical model predictions and can be found in the links to the published work at the beginning of this blog entry. In those publications we present results for networks of mutually delay-coupled DPLL networks that range from two to nine clock elements in different coupling topologies, such as ring, chain and $2d$ square lattice with nearest neighbor interactions with open and closed boundary conditions.
 
-### Matlab Simulink, LTSpice and VHDL based simulations
+### Matlab Simulink, LTspice and VHDL based simulations
 
-In addition we performed numerical simulations of the dynamics of such PLL networks in python, Matlab/Simulink and LTSpice and VHDL. The Matlab/Simulink simulations test the assumption of the ideal filtering of the high frequency components from the phase detection. The python code allows to simulate large networks of delay-coupled PLL networks in many different settings, heterogeneous parameters and with noise. The LTSpice simulations on the level of the circuitry, i.e., voltages and currents in such systems, help us to plan the next versions of experimental setups and applications.
+In addition we performed numerical simulations of the dynamics of such PLL networks in python, Matlab/Simulink and LTspice and VHDL. The Matlab/Simulink simulations test the assumption of the ideal filtering of the high frequency components from the phase detection. The python code allows us to simulate large networks of delay-coupled PLL networks in many different settings, heterogeneous parameters and with noise. The LTspice simulations on the level of the circuitry, i.e., voltages and currents in such systems, help us to plan the next versions of experimental setups and applications.
 
 ### The next generation experimental setup with tunable devices and running at 1-10 MHz
 
